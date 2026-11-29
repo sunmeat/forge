@@ -52,7 +52,7 @@ public sealed record ForgeExportOptions
 }
 
 /// <summary>Streams fixtures to offline files and caller-managed streams.</summary>
-public static class ForgeExport
+public static partial class ForgeExport
 {
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly JsonSerializerOptions JsonOptions = JsonSerializerOptionsFactory();

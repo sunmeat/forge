@@ -6,6 +6,7 @@ namespace Sunmeat.Forge;
 public sealed class ForgeDataset
 {
     private readonly IReadOnlyDictionary<Type, object> tables;
+    internal IReadOnlyDictionary<Type, object> ReportTables => tables;
     internal ForgeDataset(IReadOnlyDictionary<Type, object> tables) => this.tables = tables;
     /// <summary>Reads an immutable table container in generation order.</summary>
     public IReadOnlyList<T> Table<T>() => tables.TryGetValue(typeof(T), out var rows) ? (IReadOnlyList<T>)rows :
