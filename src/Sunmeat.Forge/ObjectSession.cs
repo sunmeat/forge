@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace Sunmeat.Forge;
 
-internal sealed class ObjectSession(ForgeOptions options, CancellationToken token)
+internal sealed class ObjectSession(ForgeOptions options, CancellationToken token, GeneratorRegistry registry)
 {
     private HashSet<Type>? active;
     private int nodes;
@@ -13,14 +13,22 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
 
     internal object? Generate(Type type, ForgeContext context, string path = "$", int depth = 0, bool canBeNull = false,
         string name = "", string owner = "", IReadOnlyDictionary<string, MemberRule>? memberRules = null,
-        IReadOnlyDictionary<string, object?>? overrides = null)
+        IReadOnlyDictionary<string, object?>? overrides = null, Type? ownerType = null)
     {
         token.ThrowIfCancellationRequested();
         if (++nodes > options.MaxNodes || depth > options.MaxDepth)
             throw Error("FORGE_LIMIT", path, "Generation exceeded the depth or node budget.");
+        var requested = type;
         type = Nullable.GetUnderlyingType(type) ?? type;
         if (Unsupported(type)) throw Error("FORGE_TYPE", path, "The runtime type is outside the fixture contract.");
         var configured = memberRules?.Count > 0 || overrides?.Count > 0;
+        if (!configured && registry.Find(requested, type, name, ownerType) is { } factory)
+        {
+            var value = factory(context);
+            if (value is null ? !canBeNull && Nullable.GetUnderlyingType(requested) is null : !type.IsInstanceOfType(value))
+                throw Error("FORGE_GENERATOR_VALUE", path, "The registered generator returned a value outside the target contract.");
+            return value;
+        }
         if ((!configured || type != typeof(ForgePerson) && type != typeof(ForgeAddress)) && Scalars.TryGenerate(type, name, owner, context, out var scalar))
         {
             if (configured) throw Error("FORGE_MEMBER", path, "A scalar does not accept member generation rules.");
@@ -54,7 +62,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         {
             if (member.Ignored || !member.CanWrite || member.InitOnly || missing && (!member.CanRead || !IsMissing(member.Read(target), member.Type)))
                 continue;
-            pending.Add((member, Generate(member.Type, context, "$" + "." + member.Name, 1, member.Nullable, member.Name, type.Name)));
+            pending.Add((member, Generate(member.Type, context, "$" + "." + member.Name, 1, member.Nullable, member.Name, type.Name, ownerType: type)));
         }
         foreach (var item in pending) item.Member.Write(target, item.Value, "$." + item.Member.Name);
     }
@@ -127,7 +135,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
             values[name] = value;
             resolving?.Remove(name);
 
-            object? Default() => Generate(slot.Type, context, at, depth + 1, slot.Nullable, slot.Name, type.Name);
+            object? Default() => Generate(slot.Type, context, at, depth + 1, slot.Nullable, slot.Name, type.Name, ownerType: type);
         }
     }
 

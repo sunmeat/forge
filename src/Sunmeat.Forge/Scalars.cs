@@ -85,7 +85,7 @@ internal static class Scalars
         _ => ForgeContext.I($"sample-{row.Int(100_000, 999_999)}")
     };
 
-    private static string Normalize(string name)
+    internal static string Normalize(string name)
     {
         if (name.Length == 0) return "";
         Span<char> storage = name.Length < 256 ? stackalloc char[name.Length] : new char[name.Length];

@@ -78,6 +78,7 @@ public sealed class ForgeDatasetBuilder
         var source = new Dictionary<Type, object[]>();
         var active = new HashSet<Type>();
         var seed = generator.Reserve();
+        var registrations = generator.RegistrySnapshot();
         foreach (var type in tables.Keys) Visit(type);
         return new ForgeDataset(output);
 
@@ -116,7 +117,7 @@ public sealed class ForgeDatasetBuilder
                     values.Add(pair.Join.Left.Member, pair.Left[i % pair.Left.Length]);
                     values.Add(pair.Join.Right.Member, pair.Right[(i / pair.Left.Length + (long)(i % pair.Left.Length)) % pair.Right.Length]);
                 }
-                rows[i] = new ObjectSession(generator.Options, cancellationToken).Generate(type, context, overrides: values)!;
+                rows[i] = new ObjectSession(generator.Options, cancellationToken, registrations).Generate(type, context, overrides: values)!;
                 foreach (var (link, _) in rowLinks) VerifyKey(link, values!, rows[i]);
                 foreach (var pair in rowJoins)
                 {

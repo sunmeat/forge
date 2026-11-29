@@ -74,6 +74,22 @@ var profiles = forge.Generate<ForgePerson>(3);
 Console.WriteLine(profiles[0].Address.City);
 ```
 
+### Зареєструйте власний генератор
+
+```csharp
+using Sunmeat.Forge;
+
+var forge = Forge.Create(42)
+    .RegisterFactory<Money>(row => new Money(row.Decimal(10, 1000), "EUR"))
+    .RegisterSemantic("Nickname", row => row.FirstName());
+var money = forge.Generate<Money>();
+Console.WriteLine(money.Currency);
+
+record Money(decimal Amount, string Currency);
+```
+
+Реєстрації належать незалежному генератору й застосовуються до автоматичної генерації моделей.
+
 ### Обчисліть залежні значення
 
 ```csharp

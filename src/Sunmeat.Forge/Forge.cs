@@ -88,7 +88,7 @@ public sealed partial class ForgeGenerator
     /// <summary>Generates a reserved or masked phone example.</summary>
     public string Phone() => Sample(row => row.Phone());
     /// <summary>Generates one public-contract fixture.</summary>
-    public T Generate<T>() => (T)new ObjectSession(Options, default).Generate(typeof(T), Context(Reserve(), 0))!;
+    public T Generate<T>() => (T)new ObjectSession(Options, default, RegistrySnapshot()).Generate(typeof(T), Context(Reserve(), 0))!;
     /// <summary>Materializes a bounded batch of public-contract fixtures.</summary>
     public List<T> Generate<T>(int count, CancellationToken cancellationToken = default) => Stream<T>(count, cancellationToken).ToList();
     /// <summary>Reserves a repeatable, lazy stream. Each enumeration starts at its reserved seed.</summary>
@@ -113,6 +113,7 @@ public sealed partial class ForgeGenerator
     {
         CheckCount(count);
         var operationSeed = Reserve();
+        var registrations = RegistrySnapshot();
         return ReadRows();
 
         IEnumerable<T> ReadRows()
@@ -128,7 +129,7 @@ public sealed partial class ForgeGenerator
                 {
                     if (attempt == Options.MaxAttempts)
                         throw new ForgeException("FORGE_ATTEMPTS", "$", "The uniqueness space or row constraints exhausted the retry budget.");
-                    var session = new ObjectSession(Options, token);
+                    var session = new ObjectSession(Options, token, registrations);
                     var item = (T)session.Generate(typeof(T), Context(operationSeed, i, attempt), memberRules: rules?.Members)!;
                     if (rules is not null && !rules.Constraints.All(check => check(item))) continue;
                     if (unique.Count != 0 && unique.Any(entry => entry.Value.Contains(session.RootValues[entry.Key]))) continue;
@@ -143,6 +144,6 @@ public sealed partial class ForgeGenerator
     private void PopulateCore<T>(T target, bool missing) where T : class
     {
         ArgumentNullException.ThrowIfNull(target);
-        new ObjectSession(Options, default).Populate(target, Context(Reserve(), 0), missing);
+        new ObjectSession(Options, default, RegistrySnapshot()).Populate(target, Context(Reserve(), 0), missing);
     }
 }
