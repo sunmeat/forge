@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Sunmeat.Forge;
 
 /// <summary>Small deterministic fixture collections for boundary and rejection tests.</summary>
-public static class ForgeFixtures
+public static partial class ForgeFixtures
 {
     /// <summary>Returns domain-neutral integer boundary values.</summary>
     public static IReadOnlyList<int> Integers() => Array.AsReadOnly(new[] { int.MinValue, -1, 0, 1, int.MaxValue });
