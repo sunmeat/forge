@@ -41,6 +41,24 @@ Console.WriteLine(row.Email);
 record Customer(int Id, string FullName, string Email, DateOnly BirthDate, int Age);
 ```
 
+### Generate individual values
+
+```csharp
+using Sunmeat.Forge;
+
+Console.WriteLine(Forge.FirstName("uk-UA"));
+Console.WriteLine(Forge.LastName("fr-FR"));
+Console.WriteLine(Forge.CurrencyCode("ja-JP"));
+Console.WriteLine(Forge.Guid());
+
+var forge = Forge.Create(seed: 42, locale: "uk-UA");
+Console.WriteLine(forge.City());
+Console.WriteLine(forge.BirthDate());
+Console.WriteLine(forge.Int(1, 100));
+```
+
+Each standalone call creates a separate sample. Use `forge.Person()` or `forge.Sample` when multiple values must belong to the same profile.
+
 ### Fix the locale, seed and reference date
 
 ```csharp

@@ -13,3 +13,5 @@
 | Model | Public object, nested members, common collections and record constructor generation |
 
 Use `Forge` for one-shot calls or the `ForgeContext` supplied to `ForgeGenerator.Sample` for multiple values sharing the same profile. No dependency injection registrations are required.
+
+Direct static calls accept a locale for localized values, e.g. `Forge.FirstName("uk-UA")`. Use the same method without a locale on an independent `ForgeGenerator` to retain its seed, reference date and locale. Direct calls include `Username`, `Age`, `BirthDate`, `Country`, `Region`, `PostalCode`, `AddressLine`, `JobTitle`, `Sentence`, `CurrencyCode`, `Url`, `Price`, `Sku`, `Long`, `Double`, `Guid`, `DateBetween`, `Pick` and `Enum`. Each call samples a separate row; use `Person()` or `Sample` for correlated values. `DateBetween` and `Long` use inclusive bounds. Prices are synthetic, not market data.

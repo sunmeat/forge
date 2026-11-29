@@ -119,6 +119,51 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void DirectGeneratorMethodsRespectLocaleAndSeed()
+    {
+        Assert.Equal("Україна", Forge.Country("uk-UA"));
+        Assert.Equal("JPY", Forge.CurrencyCode("ja-JP"));
+        Assert.Equal("France", Forge.Address("fr-FR").Country);
+        Assert.StartsWith("+44", Forge.Phone("en-GB"), StringComparison.Ordinal);
+        Assert.EndsWith("@example.test", Forge.Email("uk-UA"), StringComparison.Ordinal);
+        Assert.NotEmpty(Forge.FirstName("uk-UA"));
+        Assert.NotEmpty(Forge.LastName("fr-FR"));
+        Assert.Throws<ArgumentException>(() => Forge.FirstName("xx-XX"));
+
+        var first = Forge.Create(42, "uk-UA");
+        var second = Forge.Create(42, "uk-UA");
+        Assert.Equal(first.FirstName(), second.FirstName());
+        Assert.Equal(first.LastName(), second.LastName());
+        Assert.Equal(first.Username(), second.Username());
+        Assert.Equal(first.Age(), second.Age());
+        Assert.Equal(first.BirthDate(), second.BirthDate());
+        Assert.Equal(first.City(), second.City());
+        Assert.Equal(first.Region(), second.Region());
+        Assert.Equal(first.PostalCode(), second.PostalCode());
+        Assert.Equal(first.AddressLine(), second.AddressLine());
+        Assert.Equal(first.CompanyName(), second.CompanyName());
+        Assert.Equal(first.ProductName(), second.ProductName());
+        Assert.Equal(first.JobTitle(), second.JobTitle());
+        Assert.Equal(first.Sentence(), second.Sentence());
+        Assert.Equal(first.Price(), second.Price());
+        Assert.Equal(first.Sku(), second.Sku());
+        Assert.Equal(first.Url(), second.Url());
+        Assert.Equal(first.Guid(), second.Guid());
+        Assert.Equal(first.Int(), second.Int());
+        Assert.Equal(first.Long(), second.Long());
+        Assert.Equal(first.Double(), second.Double());
+        Assert.Equal(first.Decimal(), second.Decimal());
+        Assert.Equal(first.Bool(), second.Bool());
+        Assert.Equal(first.Enum<Status>(), second.Enum<Status>());
+        Assert.Equal(42L, Forge.Long(42, 42));
+        Assert.Equal(2.5, Forge.Double(2.5, 2.5));
+        Assert.Equal("only", Forge.Pick(new[] { "only" }));
+        var date = new DateOnly(2025, 1, 1);
+        Assert.Equal(date, Forge.DateBetween(date, date));
+        Assert.Contains(Forge.Enum<Status>(), System.Enum.GetValues<Status>());
+    }
+
+    [Fact]
     public void GenerationHandlesFieldsInitRequiredReadOnlyConstructorAndContainers()
     {
         var generated = Forge.Create(10).Generate<FixtureModel>();

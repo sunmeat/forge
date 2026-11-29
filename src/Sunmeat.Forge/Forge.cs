@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace Sunmeat.Forge;
 
 /// <summary>Convenience entry points for offline synthetic fixture generation.</summary>
-public static class Forge
+public static partial class Forge
 {
     private static readonly ForgeGenerator Shared = new(new ForgeOptions());
     /// <summary>The bundled locale tags.</summary>
@@ -54,7 +54,7 @@ public static class Forge
 }
 
 /// <summary>An independent generator that allocates a private random sequence to each operation.</summary>
-public sealed class ForgeGenerator
+public sealed partial class ForgeGenerator
 {
     private readonly LocaleData locale;
     private readonly ulong seed;

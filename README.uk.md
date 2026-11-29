@@ -41,6 +41,24 @@ Console.WriteLine(row.Email);
 record Customer(int Id, string FullName, string Email, DateOnly BirthDate, int Age);
 ```
 
+### Генеруйте окремі значення
+
+```csharp
+using Sunmeat.Forge;
+
+Console.WriteLine(Forge.FirstName("uk-UA"));
+Console.WriteLine(Forge.LastName("fr-FR"));
+Console.WriteLine(Forge.CurrencyCode("ja-JP"));
+Console.WriteLine(Forge.Guid());
+
+var forge = Forge.Create(seed: 42, locale: "uk-UA");
+Console.WriteLine(forge.City());
+Console.WriteLine(forge.BirthDate());
+Console.WriteLine(forge.Int(1, 100));
+```
+
+Кожен окремий виклик створює незалежний зразок. Використовуйте `forge.Person()` або `forge.Sample`, якщо кілька значень мають належати одному профілю.
+
 ### Задайте локаль, seed і базову дату
 
 ```csharp
