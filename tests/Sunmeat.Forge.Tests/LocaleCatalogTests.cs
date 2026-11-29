@@ -13,17 +13,18 @@ public sealed class LocaleCatalogTests
         var locales = document.RootElement.EnumerateArray().ToArray();
         Assert.Equal(10, locales.Length);
         Assert.Equal(10, locales.Select(x => x.GetProperty("Tag").GetString()).Distinct().Count());
+        Assert.Equal(14785, locales.Sum(locale => new[] { "Given", "Family", "Places", "Streets", "CompanyWords", "Products", "Jobs", "Sentences" }.Sum(field => locale.GetProperty(field).GetArrayLength())));
         foreach (var locale in locales)
         {
             var tag = locale.GetProperty("Tag").GetString();
             var ukrainian = tag == "uk-UA";
-            Check("Given", ukrainian ? 248 : 165);
-            Check("Family", ukrainian ? 284 : 160);
-            Check("Streets", ukrainian ? 44 : 31);
-            Check("CompanyWords", ukrainian ? 46 : 32);
-            Check("Products", ukrainian ? 66 : 45);
-            Check("Jobs", ukrainian ? 65 : 45);
-            Check("Sentences", ukrainian ? 44 : 31);
+            Check("Given", ukrainian ? 317 : 248);
+            Check("Family", ukrainian ? 388 : 219);
+            Check("Streets", ukrainian ? 140 : 126);
+            Check("CompanyWords", ukrainian ? 73 : 56);
+            Check("Products", ukrainian ? 107 : 81);
+            Check("Jobs", ukrainian ? 105 : 73);
+            Check("Sentences", ukrainian ? 524 : 511);
             var places = locale.GetProperty("Places").EnumerateArray().ToArray();
             Assert.True(places.Length >= (ukrainian ? 70 : 32), tag);
             Assert.Equal(places.Length, places.Select(x => (x.GetProperty("City").GetString(), x.GetProperty("Region").GetString())).Distinct().Count());

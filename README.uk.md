@@ -138,7 +138,7 @@ Console.WriteLine(Forge.EdgeCases<int>().Count);
 File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
 ```
 
-12 вбудованих сценаріїв містять 44 пов’язані моделі. Десять локалей містять 6 248 записів словників. Forge також підтримує позначені некоректні дані, типізовані граничні випадки, маски, обмежену підмножину регулярних виразів, часові ряди та автономне профілювання даних.
+12 вбудованих сценаріїв містять 44 пов’язані моделі. Десять локалей містять 14 785 записів словників. Forge також підтримує позначені некоректні дані, типізовані граничні випадки, маски, обмежену підмножину регулярних виразів, часові ряди та автономне профілювання даних.
 
 [Сценарії](https://github.com/sunmeat/forge/blob/main/docs/uk/scenarios.md) · [Некоректні дані](https://github.com/sunmeat/forge/blob/main/docs/uk/invalid-data.md) · [Часові ряди](https://github.com/sunmeat/forge/blob/main/docs/uk/time-series.md) · [HTML-звіти](https://github.com/sunmeat/forge/blob/main/docs/uk/html-reports.md)
 

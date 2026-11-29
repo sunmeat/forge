@@ -138,7 +138,7 @@ Console.WriteLine(Forge.EdgeCases<int>().Count);
 File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
 ```
 
-12 built-in scenarios provide 44 related models. The ten bundled locales contain 6,248 catalog entries. Forge also supports labeled invalid fixtures, typed boundary cases, masks, a bounded regular-expression subset, time series and offline data profiling.
+12 built-in scenarios provide 44 related models. The ten bundled locales contain 14,785 catalog entries. Forge also supports labeled invalid fixtures, typed boundary cases, masks, a bounded regular-expression subset, time series and offline data profiling.
 
 [Scenarios](https://github.com/sunmeat/forge/blob/main/docs/scenarios.md) · [Invalid data](https://github.com/sunmeat/forge/blob/main/docs/invalid-data.md) · [Time series](https://github.com/sunmeat/forge/blob/main/docs/time-series.md) · [HTML reports](https://github.com/sunmeat/forge/blob/main/docs/html-reports.md)
 
