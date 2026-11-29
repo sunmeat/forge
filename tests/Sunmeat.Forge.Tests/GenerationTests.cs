@@ -13,10 +13,10 @@ public sealed class GenerationTests
         var first = forge.Generate<PersonRow>();
         var again = Forge.Create(42, "uk-UA").Generate<PersonRow>();
         Assert.Equal(first, again);
-        Assert.Equal("Ірина Руденко", first.FullName);
+        Assert.Equal("Леонід Білоус", first.FullName);
         Assert.Equal("person-376563@example.test", first.ContactEmail);
         Assert.Equal(new DateOnly(1957, 12, 11), first.BirthDate);
-        Assert.Equal("Суми", first.City);
+        Assert.Equal("Дубно", first.City);
         Assert.Equal(first.ContactEmail, first.Username + "@example.test");
         Assert.Equal(first.FullName, first.FirstName + " " + first.LastName);
         Assert.Equal(first.City, first.Address.City);

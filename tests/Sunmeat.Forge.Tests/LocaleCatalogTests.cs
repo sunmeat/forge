@@ -17,15 +17,15 @@ public sealed class LocaleCatalogTests
         {
             var tag = locale.GetProperty("Tag").GetString();
             var ukrainian = tag == "uk-UA";
-            Check("Given", ukrainian ? 108 : 60);
-            Check("Family", ukrainian ? 108 : 55);
-            Check("Streets", 15);
-            Check("CompanyWords", 16);
-            Check("Products", 21);
-            Check("Jobs", 21);
-            Check("Sentences", 15);
+            Check("Given", ukrainian ? 248 : 165);
+            Check("Family", ukrainian ? 284 : 160);
+            Check("Streets", ukrainian ? 44 : 31);
+            Check("CompanyWords", ukrainian ? 46 : 32);
+            Check("Products", ukrainian ? 66 : 45);
+            Check("Jobs", ukrainian ? 65 : 45);
+            Check("Sentences", ukrainian ? 44 : 31);
             var places = locale.GetProperty("Places").EnumerateArray().ToArray();
-            Assert.True(places.Length >= (ukrainian ? 30 : 14), tag);
+            Assert.True(places.Length >= (ukrainian ? 70 : 32), tag);
             Assert.Equal(places.Length, places.Select(x => (x.GetProperty("City").GetString(), x.GetProperty("Region").GetString())).Distinct().Count());
             Assert.All(places, place =>
             {
