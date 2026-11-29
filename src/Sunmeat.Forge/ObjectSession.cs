@@ -13,7 +13,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
 
     internal object? Generate(Type type, ForgeContext context, string path = "$", int depth = 0, bool canBeNull = false,
         string name = "", string owner = "", IReadOnlyDictionary<string, MemberRule>? memberRules = null,
-        IReadOnlyDictionary<string, object?>? overrides = null, Type? ownerType = null)
+        IReadOnlyDictionary<string, object?>? overrides = null, Type? ownerType = null, Func<(bool Found, object? Value)>? contextual = null)
     {
         token.ThrowIfCancellationRequested();
         if (++nodes > options.MaxNodes || depth > options.MaxDepth)
@@ -29,6 +29,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
                 throw Error("FORGE_GENERATOR_VALUE", path, "The registered generator returned a value outside the target contract.");
             return value;
         }
+        if (!configured && contextual is not null && contextual() is { Found: true } related) return related.Value;
         if ((!configured || type != typeof(ForgePerson) && type != typeof(ForgeAddress)) && Scalars.TryGenerate(type, name, owner, context, out var scalar))
         {
             if (configured) throw Error("FORGE_MEMBER", path, "A scalar does not accept member generation rules.");
@@ -95,7 +96,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
                 ignored.Add(rule.Name);
             }
         var values = new Dictionary<string, object?>(slots.Count, StringComparer.OrdinalIgnoreCase);
-        var resolving = rules?.Count > 0 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
+        var resolving = rules?.Count > 0 || options.EnableContextualRelationships ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         foreach (var slot in slots.Values)
             if (!ignored.Contains(slot.Name)) GetValue(slot.Name);
         if (depth == 0) RootValues = values;
@@ -159,7 +160,20 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
             values[name] = value;
             resolving?.Remove(name);
 
-            object? Default() => Generate(slot.Type, context, at, depth + 1, slot.Nullable, slot.Name, type.Name, ownerType: type);
+            object? Default()
+            {
+                var key = Scalars.Normalize(slot.Name);
+                var scalarType = Nullable.GetUnderlyingType(slot.Type) ?? slot.Type;
+                Func<(bool Found, object? Value)>? related = options.EnableContextualRelationships && ContextualRelations.MayResolve(key, scalarType)
+                    ? () => ContextualRelations.Resolve(key, scalarType, slots, ignored, Read, context) : null;
+                return Generate(slot.Type, context, at, depth + 1, slot.Nullable, slot.Name, type.Name, ownerType: type, contextual: related);
+            }
+
+            object? Read(string dependency)
+            {
+                GetValue(dependency);
+                return values[dependency];
+            }
         }
     }
 

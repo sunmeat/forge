@@ -23,6 +23,9 @@ public sealed record ForgeOptions
     /// <summary>Allows PopulateMissing to replace default values of non-nullable value types. Disabled by default.</summary>
     public bool TreatDefaultValuesAsMissing { get; init; }
 
+    /// <summary>Enables conservative automatic relationships between members of a generated object.</summary>
+    public bool EnableContextualRelationships { get; init; } = true;
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Locale);
