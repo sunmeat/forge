@@ -27,3 +27,5 @@ record Order(long Id, string Status, string? Note, int Quantity, decimal Total);
 - `Ignore(selector)` or `Rule(selector).Ignore()` preserves initialization of a writable, non-required member that is not constructor-bound. Ignored members cannot have other rules or be dependencies. Use `Value` for constructor arguments.
 - `Between` also supports long, double and float; `Sequential` supports long. `Normal`, `LogNormal`, `Exponential`, `Triangular`, `Binomial` and `Poisson` expose existing statistical helpers directly.
 - Call `Generate()` or `Stream(count)` directly on the builder or selected member. `Build()` remains useful for reuse.
+
+For string members, `.Pattern("ORD-####-??")` and `.Regex("[A-Z]{3}[0-9]{5}")` compile reusable bounded generators. [Mask and regex syntax](generator-catalog.md#masks-and-regular-expressions)

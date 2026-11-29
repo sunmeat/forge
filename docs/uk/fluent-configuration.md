@@ -27,3 +27,5 @@ record Order(long Id, string Status, string? Note, int Quantity, decimal Total);
 - `Ignore(selector)` або `Rule(selector).Ignore()` зберігає ініціалізоване значення змінюваного необов’язкового члена, не пов’язаного з конструктором. Такий член не може мати інших правил або бути залежністю. Для аргументів конструктора використовуйте `Value`.
 - `Between` також підтримує long, double і float; `Sequential` підтримує long. `Normal`, `LogNormal`, `Exponential`, `Triangular`, `Binomial` та `Poisson` відкривають наявні статистичні методи безпосередньо.
 - Викликайте `Generate()` або `Stream(count)` безпосередньо на побудовнику чи правилі. `Build()` залишається зручним для повторного використання.
+
+Для рядкових членів `.Pattern("ORD-####-??")` та `.Regex("[A-Z]{3}[0-9]{5}")` компілюють обмежені генератори для повторного використання. [Маски та Regex](generator-catalog.md)
