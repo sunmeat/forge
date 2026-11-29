@@ -35,7 +35,8 @@ jobs:
       - run: bash scripts/check-readme.sh
       - run: dotnet restore -p:NuGetAuditMode=all
       - run: dotnet build -c Release --no-restore
-      - run: dotnet test -c Release --no-build --no-restore
+      - run: dotnet test -c Release --no-build --no-restore --collect "XPlat Code Coverage" --settings tests/coverage.runsettings --results-directory TestResults
+      - run: python3 scripts/check-coverage.py TestResults --expected 4 --minimum 90
       - run: dotnet pack -c Release --no-build --no-restore -o artifacts
       - run: bash scripts/check-package.sh artifacts
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
@@ -44,6 +45,6 @@ jobs:
           user: ${{ vars.NUGET_USER }}
       - name: Publish packages and symbols
         env:
-          MORPH_NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          FORGE_NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push artifacts/Sunmeat.Forge.1.0.0.nupkg --api-key "$MORPH_NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push artifacts/Sunmeat.Forge.1.0.0.nupkg --api-key "$FORGE_NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

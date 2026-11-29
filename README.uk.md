@@ -124,6 +124,24 @@ record Customer(int Id, string Name);
 record Order(int Id, int CustomerId, decimal Price);
 ```
 
+### Створіть готовий сценарій і звіт
+
+```csharp
+using Sunmeat.Forge;
+
+var forge = Forge.Create(42, "uk-UA");
+var dataset = forge.Scenarios().ECommerce();
+Console.WriteLine(forge.Pattern("ORD-####-??"));
+Console.WriteLine(forge.Regex("[A-Z]{3}[0-9]{5}"));
+Console.WriteLine(forge.TimeSeries(30).Count);
+Console.WriteLine(Forge.EdgeCases<int>().Count);
+File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
+```
+
+12 вбудованих сценаріїв містять 44 пов’язані моделі. Десять локалей містять 6 248 записів словників. Forge також підтримує позначені некоректні дані, типізовані граничні випадки, маски, обмежену підмножину регулярних виразів, часові ряди та автономне профілювання даних.
+
+[Сценарії](https://github.com/sunmeat/forge/blob/main/docs/uk/scenarios.md) · [Некоректні дані](https://github.com/sunmeat/forge/blob/main/docs/uk/invalid-data.md) · [Часові ряди](https://github.com/sunmeat/forge/blob/main/docs/uk/time-series.md) · [HTML-звіти](https://github.com/sunmeat/forge/blob/main/docs/uk/html-reports.md)
+
 ## Вбудовані генератори
 
 Генеруйте імена, узгоджені профілі, адреси, email і URL у тестовому домені, телефонні зразки, компанії, товари, професії, локалізований текст, дати, коди валют, числа, GUID і статистичні розподіли. Ядро також генерує публічні графи моделей, колекції та записи.

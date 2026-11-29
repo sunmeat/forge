@@ -4,7 +4,7 @@
     <Authors>Олександр Загоруйко</Authors>
     <Company>sunmeat.dev</Company>
     <Copyright>Copyright © 2026 Oleksandr Zahoruiko (sunmeat.dev)</Copyright>
-    <PackageReleaseNotes>Initial release of Sunmeat.Forge.</PackageReleaseNotes>
+    <PackageReleaseNotes>Initial release: ten locales, typed fixtures, fluent rules, related scenarios, negative testing, masks, regex, time series and offline reports.</PackageReleaseNotes>
     <PackageTags>synthetic-data;fixtures;faker;testing;seed;locale;dotnet;csharp</PackageTags>
     <PackageProjectUrl>https://sunmeat.dev/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/sunmeat/forge</RepositoryUrl>
@@ -18,6 +18,8 @@
     <DebugType>portable</DebugType>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)CHANGELOG.md" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)README.uk.md" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)docs/forge.png" Pack="true" PackagePath="/" />

@@ -124,6 +124,24 @@ record Customer(int Id, string Name);
 record Order(int Id, int CustomerId, decimal Price);
 ```
 
+### Generate a ready-made scenario and report
+
+```csharp
+using Sunmeat.Forge;
+
+var forge = Forge.Create(42, "uk-UA");
+var dataset = forge.Scenarios().ECommerce();
+Console.WriteLine(forge.Pattern("ORD-####-??"));
+Console.WriteLine(forge.Regex("[A-Z]{3}[0-9]{5}"));
+Console.WriteLine(forge.TimeSeries(30).Count);
+Console.WriteLine(Forge.EdgeCases<int>().Count);
+File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
+```
+
+12 built-in scenarios provide 44 related models. The ten bundled locales contain 6,248 catalog entries. Forge also supports labeled invalid fixtures, typed boundary cases, masks, a bounded regular-expression subset, time series and offline data profiling.
+
+[Scenarios](https://github.com/sunmeat/forge/blob/main/docs/scenarios.md) · [Invalid data](https://github.com/sunmeat/forge/blob/main/docs/invalid-data.md) · [Time series](https://github.com/sunmeat/forge/blob/main/docs/time-series.md) · [HTML reports](https://github.com/sunmeat/forge/blob/main/docs/html-reports.md)
+
 ## Built-in generators
 
 Generate names, correlated profiles, addresses, example-domain emails and URLs, safe phone fixtures, companies, products, job titles, localized text, dates, currency codes, numbers, GUIDs, and statistical distributions. The core also generates public model graphs, collections, and records.

@@ -129,7 +129,7 @@ static void CheckPackages(string root, string artifacts, string version)
     {
         var package = Path.Combine(artifacts, $"{id}.{version}.nupkg");
         using var archive = ZipFile.OpenRead(package);
-        foreach (var name in new[] { "README.md", "README.uk.md", "forge.png" })
+        foreach (var name in new[] { "README.md", "README.uk.md", "forge.png", "LICENSE", "CHANGELOG.md" })
         {
             using var entry = Required(archive, name).Open();
             using var actual = new MemoryStream();
@@ -165,6 +165,7 @@ static void CheckPackages(string root, string artifacts, string version)
 
         var dependencyGroups = metadata.Element(ns + "dependencies")?.Elements(ns + "group")
             .ToDictionary(group => group.Attribute("targetFramework")!.Value) ?? [];
+        Need(!metadata.Descendants(ns + "dependency").Any(), "The core package must not declare runtime package dependencies.");
         using var symbols = ZipFile.OpenRead(Path.Combine(artifacts, $"{id}.{version}.snupkg"));
         foreach (var tfm in new[] { "net8.0", "net9.0", "net10.0", "net11.0" })
         {
@@ -233,6 +234,19 @@ static async Task Smoke(string feed, string version)
             using var document = System.Text.Json.JsonDocument.Parse(output.ToArray());
             if (document.RootElement.GetArrayLength() != 3)
                 throw new InvalidOperationException("The installed Forge package failed its export smoke test.");
+
+            var dataset = forge.Scenarios().ECommerce(2, 3, 4, 2);
+            if (dataset.Table<ForgeScenarios.OrderLine>().Count != 8 || ForgeExport.Analyze(dataset).RowCount != 17)
+                throw new InvalidOperationException("The installed package failed its scenario and report smoke test.");
+            if (!ForgeExport.HtmlReport(dataset, "Smoke").Contains("Rows analyzed", StringComparison.Ordinal))
+                throw new InvalidOperationException("The installed package failed its HTML smoke test.");
+            if (forge.Pattern("ORD-####").Length != 8 || !System.Text.RegularExpressions.Regex.IsMatch(forge.Regex("[A-Z]{3}[0-9]{5}"), "^[A-Z]{3}[0-9]{5}$"))
+                throw new InvalidOperationException("The installed package failed its text generator smoke test.");
+            if (forge.TimeSeries(5).Count != 5 || !Forge.EdgeCases<int>().Contains(int.MinValue))
+                throw new InvalidOperationException("The installed package failed its series and boundary smoke test.");
+            var invalid = forge.Invalid<int>().From(_ => 10).Violate("NEGATIVE", "$", _ => -1, value => value < 0).Generate(10, .2);
+            if (invalid.Count(item => item.IsInvalid) != 2)
+                throw new InvalidOperationException("The installed package failed its negative fixture smoke test.");
 
             record Model(string FullName, string Email, string City);
             """);

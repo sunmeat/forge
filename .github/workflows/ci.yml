@@ -34,7 +34,7 @@ jobs:
       - name: Summarize and validate core coverage
         if: runner.os == 'Linux'
         env:
-          FORGE_MIN_LINE_COVERAGE: ${{ vars.FORGE_MIN_LINE_COVERAGE || '0' }}
+          FORGE_MIN_LINE_COVERAGE: ${{ vars.FORGE_MIN_LINE_COVERAGE || '90' }}
         run: python3 scripts/check-coverage.py TestResults --expected 4 --minimum "$FORGE_MIN_LINE_COVERAGE"
       - name: Verify both READMEs (Unix)
         if: runner.os != 'Windows'
