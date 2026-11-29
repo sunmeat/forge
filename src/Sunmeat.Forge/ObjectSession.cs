@@ -191,7 +191,9 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
 
     private static readonly MethodInfo MakeImmutable = typeof(ObjectSession).GetMethod(nameof(Immutable), BindingFlags.NonPublic | BindingFlags.Static)!;
     private static object Immutable<T>(IEnumerable<T> data, bool array) => array ? data.ToImmutableArray() : data.ToImmutableList();
-    private static bool IsMissing(object? value, Type type) => value is null or "" || type.IsValueType && Equals(value, Activator.CreateInstance(type));
+    private bool IsMissing(object? value, Type type) => value is null or "" ||
+        options.TreatDefaultValuesAsMissing && type.IsValueType && Nullable.GetUnderlyingType(type) is null &&
+        Equals(value, Activator.CreateInstance(type));
     internal static bool Unsupported(Type type) => type == typeof(Type) || type == typeof(CancellationToken) || type == typeof(ValueTask) ||
         type.IsPointer || type.IsFunctionPointer || type.IsByRef || type.IsByRefLike || type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>) ||
         typeof(Delegate).IsAssignableFrom(type) || typeof(Stream).IsAssignableFrom(type) || typeof(Task).IsAssignableFrom(type) ||

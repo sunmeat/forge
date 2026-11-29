@@ -151,6 +151,38 @@ public sealed class GenerationTests
     }
 
     [Fact]
+    public void PopulateMissingPreservesDefaultValuesAndFillsNullMembers()
+    {
+        var row = new PopulationDefaults();
+        Forge.PopulateMissing(row);
+        Assert.Equal(0, row.Id);
+        Assert.Equal(0, row.Age);
+        Assert.False(row.IsActive);
+        Assert.Equal(0m, row.Price);
+        Assert.Equal(Guid.Empty, row.Token);
+        Assert.Equal(0, row.Quantity.GetValueOrDefault());
+        Assert.True(row.Quantity.HasValue);
+        Assert.True(row.Enabled.HasValue);
+        Assert.False(row.Enabled.GetValueOrDefault());
+        Assert.NotNull(row.Score);
+        Assert.NotNull(row.Email);
+    }
+
+    [Fact]
+    public void PopulateMissingCanExplicitlyReplaceNonNullableDefaultValues()
+    {
+        var row = new PopulationDefaults();
+        var forge = Forge.Create(new ForgeOptions { Seed = 14, TreatDefaultValuesAsMissing = true });
+        forge.PopulateMissing(row);
+        Assert.Equal(1, row.Id);
+        Assert.True(row.Age > 0);
+        Assert.Equal(0, row.Quantity.GetValueOrDefault());
+        Assert.True(row.Quantity.HasValue);
+        Assert.True(row.Enabled.HasValue);
+        Assert.False(row.Enabled.GetValueOrDefault());
+    }
+
+    [Fact]
     public void ObjectCyclesAndResourceLimitsAreBounded()
     {
         var forge = Forge.Create(22);
@@ -255,6 +287,18 @@ public sealed class GenerationTests
         public string Email { get; set; } = "";
         public string Label { get; init; } = "";
         [ForgeIgnore] public string Tag { get; set; } = "";
+    }
+    public sealed class PopulationDefaults
+    {
+        public int Id { get; set; }
+        public int Age;
+        public bool IsActive { get; set; }
+        public decimal Price { get; set; }
+        public Guid Token { get; set; }
+        public int? Quantity { get; set; } = 0;
+        public bool? Enabled { get; set; } = false;
+        public int? Score { get; set; }
+        public string? Email { get; set; }
     }
     public sealed class Tree
     {

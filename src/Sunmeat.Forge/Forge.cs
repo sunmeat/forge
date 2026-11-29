@@ -25,7 +25,7 @@ public static class Forge
         CancellationToken cancellationToken = default) => ForgeExport.Save(Stream<T>(count, cancellationToken), path, format, options, cancellationToken);
     /// <summary>Writes generated values to mutable public members.</summary>
     public static void Populate<T>(T target) where T : class => Shared.Populate(target);
-    /// <summary>Writes only public members that are null, empty strings or default value types.</summary>
+    /// <summary>Writes only writable public members that are null or empty strings.</summary>
     public static void PopulateMissing<T>(T target) where T : class => Shared.PopulateMissing(target);
     /// <summary>Starts typed generation rules.</summary>
     public static ForgeBuilder<T> For<T>() => Shared.For<T>();
@@ -95,7 +95,7 @@ public sealed class ForgeGenerator
     public IEnumerable<T> Stream<T>(int count, CancellationToken cancellationToken = default) => Rows<T>(count, null, cancellationToken);
     /// <summary>Populates writable public members of the existing instance.</summary>
     public void Populate<T>(T target) where T : class => PopulateCore(target, false);
-    /// <summary>Populates only null, empty string and default value-type members of the existing instance.</summary>
+    /// <summary>Populates null or empty string members; default value types are replaced only when explicitly enabled.</summary>
     public void PopulateMissing<T>(T target) where T : class => PopulateCore(target, true);
     /// <summary>Starts rules scoped to a single root type.</summary>
     public ForgeBuilder<T> For<T>() => new(this);

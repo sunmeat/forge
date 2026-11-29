@@ -20,6 +20,9 @@ public sealed record ForgeOptions
     /// <summary>The greatest number of deterministic attempts to produce a valid row.</summary>
     public int MaxAttempts { get; init; } = 64;
 
+    /// <summary>Allows PopulateMissing to replace default values of non-nullable value types. Disabled by default.</summary>
+    public bool TreatDefaultValuesAsMissing { get; init; }
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Locale);
