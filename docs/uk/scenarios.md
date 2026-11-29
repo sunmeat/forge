@@ -34,3 +34,30 @@ var inventory = forge.Scenarios().Inventory();
 | Inventory | Warehouse, InventoryProduct, StockPosition, StockMovement | Унікальні пари склад-товар; надходження перед видачею; невід’ємний залишок дорівнює сумі рухів |
 
 Моделі є незмінними записами, вкладеними у ForgeScenarios. Таблиці доступні лише для читання через Table<T>(). Кожен сценарій резервує seed операції, використовує локаль і базову дату, задає локальні послідовні ID, перевіряє загальний MaxRows до виділення пам’яті та підтримує скасування. Нульові кількості дозволені за достатньої кількості батьківських записів і пар ключів. Вбудовані сценарії використовують явні фабрики, а не власні реєстрації або Fluent-правила; для власних моделей використовуйте загальний побудовник наборів. Результати матеріалізовані. Позики бібліотеки є історією, а не обліком доступності окремих примірників; зарплата валова, без податків; склад має два рухи на позицію; ціни магазину синтетичні, без податків і доставки. Оцінки та дати університету є тестовими прикладами, а не академічними правилами.
+
+## Розширені сценарії
+
+```csharp
+using Sunmeat.Forge;
+using static Sunmeat.Forge.ForgeScenarios;
+
+var scenarios = Forge.Create(42, "uk-UA").Scenarios();
+var hotel = scenarios.Hotel();
+var restaurant = scenarios.Restaurant();
+var support = scenarios.CustomerSupport();
+var learning = scenarios.OnlineLearning();
+var logistics = scenarios.Logistics();
+var cinema = scenarios.Cinema();
+ForgeExport.Save(hotel.Table<HotelBooking>(), "bookings.json");
+```
+
+| Сценарій | Типізовані таблиці | Узгодженість |
+| --- | --- | --- |
+| Hotel | HotelGuest, HotelRoom, HotelBooking | Неперетинні проживання у 30 триденних слотах на номер, місткість і тариф за ніч |
+| Restaurant | DiningTable, MenuItem, RestaurantCheck, RestaurantLine | Місткість столу, ціни меню та сума чека |
+| CustomerSupport | SupportCustomer, SupportAgent, SupportTicket, SupportMessage | Коректні призначення, статус і дата закриття, початкове повідомлення |
+| OnlineLearning | OnlineLearner, OnlineCourse, OnlineLesson, LessonProgress | Унікальні пари учень-урок, порядок уроків, оцінка й дата лише після завершення |
+| Logistics | LogisticsCustomer, LogisticsHub, Parcel, TrackingEvent | Різні вузли, унікальні номери, три хронологічні події доставки |
+| Cinema | CinemaMovie, CinemaAuditorium, CinemaScreening, CinemaTicket | Один сеанс на зал на день протягом 90 днів, унікальні місця, місткість і ціна |
+
+Загалом доступні 12 сценаріїв і 44 типізовані моделі. Дата виїзду з готелю не включається до проживання; кількість бронювань не перевищує 30 на номер. Кількість сеансів не перевищує 90 на зал, а квитків — добуток кількості сеансів і місць. Ресторанні чеки є історією, а не календарем бронювань; назви меню та статуси є фіксованою англомовною лексикою. Логістика генерує лише доставлені посилки, без географічних маршрутів. Онлайн-навчання не моделює передумови чи реєстрацію на курси. Усі сценарії враховують загальний ліміт рядків, скасування, seed і локаль для підтримуваних профілів, географії та валют.

@@ -13,7 +13,7 @@ public sealed partial class ForgeGenerator
 }
 
 /// <summary>Generates bounded, materialized domain examples with explicit keys and coherent values.</summary>
-public sealed class ForgeScenarios
+public sealed partial class ForgeScenarios
 {
     private readonly ForgeGenerator generator;
     internal ForgeScenarios(ForgeGenerator generator) => this.generator = generator;

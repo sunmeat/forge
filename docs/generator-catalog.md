@@ -40,3 +40,5 @@ Regex generation supports literals, dot (printable ASCII), positive and negated 
 [Time series](time-series.md): fixed-interval observations, linear trends, seasonal cycles, noise, anomalies and missing values.
 
 [Built-in domain scenarios](scenarios.md): e-commerce, university, library, human resources, blog and inventory with related typed tables.
+
+Extended scenarios include hotel, restaurant, customer support, online learning, logistics and cinema. See [all 12 scenarios](scenarios.md).
