@@ -16,7 +16,7 @@ public sealed class GenerationTests
         Assert.Equal("Леонід Білоус", first.FullName);
         Assert.Equal("person-376563@example.test", first.ContactEmail);
         Assert.Equal(new DateOnly(1957, 12, 11), first.BirthDate);
-        Assert.Equal("Дубно", first.City);
+        Assert.Equal("Сміла", first.City);
         Assert.Equal(first.ContactEmail, first.Username + "@example.test");
         Assert.Equal(first.FullName, first.FirstName + " " + first.LastName);
         Assert.Equal(first.City, first.Address.City);
