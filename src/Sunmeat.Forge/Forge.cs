@@ -18,6 +18,11 @@ public static class Forge
     public static T Generate<T>() => Shared.Generate<T>();
     /// <summary>Generates a list of independent fixtures.</summary>
     public static List<T> Generate<T>(int count, CancellationToken cancellationToken = default) => Shared.Generate<T>(count, cancellationToken);
+    /// <summary>Reserves a lazy bounded fixture stream.</summary>
+    public static IEnumerable<T> Stream<T>(int count, CancellationToken cancellationToken = default) => Shared.Stream<T>(count, cancellationToken);
+    /// <summary>Generates and saves a bounded dataset in a supported file format.</summary>
+    public static void Save<T>(int count, string path, ForgeFormat? format = null, ForgeExportOptions? options = null,
+        CancellationToken cancellationToken = default) => ForgeExport.Save(Stream<T>(count, cancellationToken), path, format, options, cancellationToken);
     /// <summary>Writes generated values to mutable public members.</summary>
     public static void Populate<T>(T target) where T : class => Shared.Populate(target);
     /// <summary>Writes only public members that are null, empty strings or default value types.</summary>
@@ -126,7 +131,7 @@ public sealed class ForgeGenerator
                     var session = new ObjectSession(Options, token);
                     var item = (T)session.Generate(typeof(T), Context(operationSeed, i, attempt), memberRules: rules?.Members)!;
                     if (rules is not null && !rules.Constraints.All(check => check(item))) continue;
-                    if (unique.Any(entry => entry.Value.Contains(session.RootValues[entry.Key]))) continue;
+                    if (unique.Count != 0 && unique.Any(entry => entry.Value.Contains(session.RootValues[entry.Key]))) continue;
                     foreach (var entry in unique) entry.Value.Add(session.RootValues[entry.Key]);
                     yield return item;
                     break;

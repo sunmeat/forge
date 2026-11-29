@@ -9,8 +9,8 @@
 | Bogus 35.6.5 | Локалізовані генератори й типізовані правила | [MIT та примітки про дані](https://github.com/bchavez/Bogus/blob/70fd9acc9491058b77283a65f1fb7873483f6bd7/LICENSE) |
 | AutoFixture 4.18.1 | Графи об’єктів і зразки для модульних тестів | [MIT](https://www.nuget.org/packages/AutoFixture/4.18.1) |
 | Faker.Net 2.0.163 | Локалізовані імена й адреси | [MIT](https://github.com/oriches/faker-cs/blob/master/LICENSE) |
-| NBuilder 6.1.0 | Fluent-побудова списків об’єктів | [LGPL за метаданими пакета](https://www.nuget.org/packages/NBuilder/6.1.0) |
-| GenFu 1.6.0 | Генерація об’єктів за домовленостями | [MIT](https://github.com/MisterJames/GenFu/blob/master/LICENSE.txt) |
+| NBuilder 6.1.0 | Fluent-побудова списків об’єктів | [LGPL за метаданими пакета 6.1.0](https://www.nuget.org/packages/NBuilder/6.1.0) |
+| GenFu 1.6.0 | Генерація об’єктів за домовленостями | [MS-RL](https://github.com/MisterJames/GenFu/blob/master/LICENSE.txt) |
 | FsCheck 3.6.0 | Перевірки властивостей, випадковий ввід і мінімізація | [BSD-3-Clause](https://www.nuget.org/packages/FsCheck/3.6.0) |
 
 Проєкт вимірювань використовує Bogus, AutoFixture і Faker.Net. NBuilder розглянуто як проєкт і виключено з виконуваних вимірювань з огляду на умови його ліцензії. Forge має власні алгоритми та словник. [Вимірювання](benchmarks.md)

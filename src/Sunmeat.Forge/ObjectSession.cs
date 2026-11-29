@@ -7,9 +7,9 @@ namespace Sunmeat.Forge;
 
 internal sealed class ObjectSession(ForgeOptions options, CancellationToken token)
 {
-    private readonly HashSet<Type> active = [];
+    private HashSet<Type>? active;
     private int nodes;
-    internal IReadOnlyDictionary<string, object?> RootValues { get; private set; } = new Dictionary<string, object?>();
+    internal IReadOnlyDictionary<string, object?> RootValues { get; private set; } = ForgeContext.EmptyFields;
 
     internal object? Generate(Type type, ForgeContext context, string path = "$", int depth = 0, bool canBeNull = false,
         string name = "", string owner = "", IReadOnlyDictionary<string, MemberRule>? memberRules = null,
@@ -20,17 +20,27 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
             throw Error("FORGE_LIMIT", path, "Generation exceeded the depth or node budget.");
         type = Nullable.GetUnderlyingType(type) ?? type;
         if (Unsupported(type)) throw Error("FORGE_TYPE", path, "The runtime type is outside the fixture contract.");
-        if (Scalars.TryGenerate(type, name, owner, context, out var scalar)) return scalar;
-        if (Collection(type, context, path, depth, out var collection)) return collection;
+        var configured = memberRules?.Count > 0 || overrides?.Count > 0;
+        if ((!configured || type != typeof(ForgePerson) && type != typeof(ForgeAddress)) && Scalars.TryGenerate(type, name, owner, context, out var scalar))
+        {
+            if (configured) throw Error("FORGE_MEMBER", path, "A scalar does not accept member generation rules.");
+            return scalar;
+        }
+        if (Collection(type, context, path, depth, out var collection))
+        {
+            if (configured) throw Error("FORGE_MEMBER", path, "A collection does not accept member generation rules.");
+            return collection;
+        }
         if (type.IsInterface || type.IsAbstract || typeof(IEnumerable).IsAssignableFrom(type))
             throw Error("FORGE_TYPE", path, "A supported concrete public contract is required.");
-        if (!active.Add(type))
+        var stack = active ??= [];
+        if (!stack.Add(type))
         {
             if (canBeNull) return null;
             throw Error("FORGE_CYCLE", path, "A required member introduces a recursive contract.");
         }
         try { return Construct(type, context, path, depth, memberRules, overrides); }
-        finally { active.Remove(type); }
+        finally { stack.Remove(type); }
     }
 
     internal void Populate(object target, ForgeContext context, bool missing)
@@ -38,7 +48,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         var type = target.GetType();
         if (Unsupported(type) || type.IsValueType || typeof(IEnumerable).IsAssignableFrom(type))
             throw Error("FORGE_TYPE", "$", "Population requires a mutable public object.");
-        active.Add(type);
+        (active ??= []).Add(type);
         var pending = new List<(Contract.Member Member, object? Value)>();
         foreach (var member in Contract.For(type).Members)
         {
@@ -56,24 +66,27 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         var constructor = contract.Constructor;
         if (constructor is null && !type.IsValueType)
             throw Error("FORGE_CONSTRUCTOR", path, "No public constructor has a supported parameter contract.");
-        var slots = new Dictionary<string, Slot>(StringComparer.OrdinalIgnoreCase);
-        foreach (var member in contract.Members)
-            if (!member.Ignored && member.CanWrite)
-                slots.TryAdd(member.Name, new Slot(member.Name, member.Type, member.Nullable));
-        if (constructor is not null)
-            foreach (var p in constructor.Arguments)
-                if (!p.Ignored) slots[p.Name] = new Slot(p.Name, p.Info.ParameterType, p.Nullable);
-        foreach (var name in (rules?.Keys ?? []).Concat(overrides?.Keys ?? []))
-            if (!slots.ContainsKey(name)) throw Error("FORGE_MEMBER", path + "." + name, "The member is neither writable nor bound to a constructor.");
-        var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
-        var resolving = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var slots = contract.Slots;
+        if (rules is not null) ValidateKeys(rules.Keys);
+        if (overrides is not null) ValidateKeys(overrides.Keys);
+        var values = new Dictionary<string, object?>(slots.Count, StringComparer.OrdinalIgnoreCase);
+        var resolving = rules?.Count > 0 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         foreach (var slot in slots.Values) GetValue(slot.Name);
         if (depth == 0) RootValues = values;
         object result;
         try
         {
-            result = constructor is null ? Activator.CreateInstance(type)! : constructor.Info.Invoke(constructor.Arguments.Select(p =>
-                p.Ignored ? p.Info.DefaultValue : values[p.Name]).ToArray());
+            if (constructor is null) result = Activator.CreateInstance(type)!;
+            else
+            {
+                var arguments = constructor.Arguments.Length == 0 ? Array.Empty<object?>() : new object?[constructor.Arguments.Length];
+                for (var i = 0; i < arguments.Length; i++)
+                {
+                    var parameter = constructor.Arguments[i];
+                    arguments[i] = parameter.Ignored ? parameter.Info.DefaultValue : values[parameter.Name];
+                }
+                result = constructor.Info.Invoke(arguments);
+            }
         }
         catch (TargetInvocationException)
         {
@@ -88,11 +101,17 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         }
         return result;
 
+        void ValidateKeys(IEnumerable<string> names)
+        {
+            foreach (var name in names)
+                if (!slots.ContainsKey(name)) throw Error("FORGE_MEMBER", path + "." + name, "The member is neither writable nor bound to a constructor.");
+        }
+
         void GetValue(string name)
         {
             if (values.ContainsKey(name)) return;
             var at = path + "." + name;
-            if (!resolving.Add(name)) throw Error("FORGE_DEPENDENCY", at, "Member dependencies contain a cycle.");
+            if (resolving?.Add(name) == false) throw Error("FORGE_DEPENDENCY", at, "Member dependencies contain a cycle.");
             if (!slots.TryGetValue(name, out var slot)) throw Error("FORGE_DEPENDENCY", at, "The dependency cannot be generated.");
             object? value;
             if (overrides is not null && overrides.TryGetValue(name, out var supplied)) value = supplied;
@@ -106,7 +125,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
             if (value is null ? !slot.Nullable : !(Nullable.GetUnderlyingType(slot.Type) ?? slot.Type).IsInstanceOfType(value))
                 throw Error("FORGE_MEMBER_VALUE", at, "The generated member value does not satisfy the target contract.");
             values[name] = value;
-            resolving.Remove(name);
+            resolving?.Remove(name);
 
             object? Default() => Generate(slot.Type, context, at, depth + 1, slot.Nullable, slot.Name, type.Name);
         }
@@ -166,11 +185,10 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         result = null;
         return false;
 
-        int Count(Type item) => active.Contains(item) || options.MaxCollectionSize == 0 ? 0 : context.Int(1, Math.Min(4, options.MaxCollectionSize));
-        object? Item(Type item, int i) => Generate(item, context.Child(EmptyValues), path + ForgeContext.I($"[{i}]"), depth + 1);
+        int Count(Type item) => active?.Contains(item) == true || options.MaxCollectionSize == 0 ? 0 : context.Int(1, Math.Min(4, options.MaxCollectionSize));
+        object? Item(Type item, int i) => Generate(item, context.Child(ForgeContext.EmptyFields), path + ForgeContext.I($"[{i}]"), depth + 1);
     }
 
-    private static readonly IReadOnlyDictionary<string, object?> EmptyValues = new Dictionary<string, object?>();
     private static readonly MethodInfo MakeImmutable = typeof(ObjectSession).GetMethod(nameof(Immutable), BindingFlags.NonPublic | BindingFlags.Static)!;
     private static object Immutable<T>(IEnumerable<T> data, bool array) => array ? data.ToImmutableArray() : data.ToImmutableList();
     private static bool IsMissing(object? value, Type type) => value is null or "" || type.IsValueType && Equals(value, Activator.CreateInstance(type));
@@ -180,7 +198,6 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         typeof(MemberInfo).IsAssignableFrom(type) || typeof(System.Runtime.InteropServices.SafeHandle).IsAssignableFrom(type) ||
         typeof(Thread).IsAssignableFrom(type) || typeof(CancellationTokenSource).IsAssignableFrom(type);
     internal static ForgeException Error(string code, string path, string message) => new(code, path, message);
-    private sealed record Slot(string Name, Type Type, bool Nullable);
 }
 
 internal sealed class Contract
@@ -189,6 +206,7 @@ internal sealed class Contract
     internal static Contract For(Type type) => Cache.GetValue(type, static value => new Contract(value));
     internal Member[] Members { get; }
     internal Construction? Constructor { get; }
+    internal IReadOnlyDictionary<string, Slot> Slots { get; }
 
     private Contract(Type type)
     {
@@ -212,9 +230,18 @@ internal sealed class Contract
             .OrderByDescending(ctor => ctor.Arguments.Count(p => !p.Ignored && members.ContainsKey(p.Name)))
             .ThenByDescending(ctor => ctor.Arguments.Length).ThenBy(ctor => ctor.Info.ToString(), StringComparer.Ordinal).ToArray();
         Constructor = available.FirstOrDefault();
+        var slots = new Dictionary<string, Slot>(StringComparer.OrdinalIgnoreCase);
+        foreach (var member in Members)
+            if (!member.Ignored && member.CanWrite)
+                slots.Add(member.Name, new Slot(member.Name, member.Type, member.Nullable));
+        if (Constructor is not null)
+            foreach (var parameter in Constructor.Arguments)
+                if (!parameter.Ignored) slots[parameter.Name] = new Slot(parameter.Name, parameter.Info.ParameterType, parameter.Nullable);
+        Slots = slots;
     }
 
     private static bool IsNullable(Type type, NullabilityState state) => Nullable.GetUnderlyingType(type) is not null || !type.IsValueType && state != NullabilityState.NotNull;
+    internal sealed record Slot(string Name, Type Type, bool Nullable);
     internal sealed record Argument(ParameterInfo Info, string Name, bool Nullable, bool Ignored);
     internal sealed class Construction(ConstructorInfo info, Argument[] args)
     {

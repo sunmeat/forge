@@ -185,6 +185,10 @@ public static class ForgeExport
             TypeInfoResolver = resolver,
             Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
         };
+        settings.Converters.Add(new FixtureBigIntegerConverter());
+        settings.Converters.Add(new FixtureRuneConverter());
+        settings.Converters.Add(new FixtureIntPtrConverter());
+        settings.Converters.Add(new FixtureUIntPtrConverter());
         settings.MakeReadOnly();
         return settings;
     }

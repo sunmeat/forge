@@ -7,12 +7,16 @@ namespace Sunmeat.Forge.Tests;
 public sealed class GenerationTests
 {
     [Fact]
-    public void SeededSnapshotIsStable()
+    public void SeededSnapshotIsStableAcrossSupportedRuntimes()
     {
         var forge = Forge.Create(42, "uk-UA");
         var first = forge.Generate<PersonRow>();
         var again = Forge.Create(42, "uk-UA").Generate<PersonRow>();
         Assert.Equal(first, again);
+        Assert.Equal("Ірина Козак", first.FullName);
+        Assert.Equal("person-376563@example.test", first.ContactEmail);
+        Assert.Equal(new DateOnly(1957, 12, 11), first.BirthDate);
+        Assert.Equal("Одеса", first.City);
         Assert.Equal(first.ContactEmail, first.Username + "@example.test");
         Assert.Equal(first.FullName, first.FirstName + " " + first.LastName);
         Assert.Equal(first.City, first.Address.City);
@@ -63,6 +67,55 @@ public sealed class GenerationTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Forge.Create(new ForgeOptions { MaxDepth = 0 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Forge.Create(new ForgeOptions { ReferenceDate = DateOnly.MinValue }));
         Assert.Equal("uk-UA", Forge.Create("UK-ua").Options.Locale);
+    }
+
+    [Fact]
+    public void BuiltInRecordsCanBeConfiguredAndScalarMembersCannotBeSilentlyIgnored()
+    {
+        var forge = Forge.Create(42);
+        var profile = forge.For<ForgePerson>().Rule(x => x.Username).Value("fixture").Unique().Build().Generate();
+        Assert.Equal("fixture@example.test", profile.Email);
+        Assert.NotEmpty(profile.Address.City);
+        Assert.Equal("FORGE_MEMBER", Assert.Throws<ForgeException>(() => forge.For<string>().Rule(x => x.Length).Value(4).Generate(1)).Code);
+        Assert.Equal("FORGE_MEMBER", Assert.Throws<ForgeException>(() => forge.For<List<int>>().Rule(x => x.Count).Value(4).Generate(1)).Code);
+    }
+
+    [Fact]
+    public void AliasesUseLocalizedValuesAndConvenienceMethodsRespectTheirContracts()
+    {
+        var profile = Forge.Create(18, "fr-FR").Generate<Aliases>();
+        Assert.Equal("France", profile.Country);
+        Assert.Equal("EUR", profile.CurrencyCode);
+        Assert.Contains('X', profile.PhoneNumber);
+        Assert.Contains("SARL", profile.CompanyName, StringComparison.Ordinal);
+        Assert.StartsWith("SYN-", profile.Sku, StringComparison.Ordinal);
+        Assert.StartsWith("https://example.test/", profile.Website, StringComparison.Ordinal);
+        Assert.Equal("fixture-only", profile.Password);
+        Assert.Equal("fixture-1", profile.Id);
+        Assert.NotEmpty(profile.Description);
+        Assert.NotEmpty(profile.ProductName);
+        Assert.NotEmpty(profile.JobTitle);
+        Assert.NotEmpty(profile.AddressLine1);
+        Assert.NotEmpty(profile.Region);
+        Assert.Contains(Forge.Generate<Status>(), Enum.GetValues<Status>());
+        Assert.NotEmpty(Forge.FullName());
+        Assert.EndsWith("@example.test", Forge.Email(), StringComparison.Ordinal);
+        Assert.StartsWith("+1", Forge.Phone(), StringComparison.Ordinal);
+        Assert.NotEmpty(Forge.City());
+        Assert.NotEmpty(Forge.Address().AddressLine);
+        Assert.NotEmpty(Forge.CompanyName());
+        Assert.NotEmpty(Forge.ProductName());
+        Assert.Equal(7, Forge.Int(7, 7));
+        Assert.Equal(decimal.MaxValue, Forge.Decimal(decimal.MaxValue, decimal.MaxValue));
+        Assert.False(Forge.Bool(0));
+        Assert.Single(Forge.Stream<Guid>(1));
+        Assert.Single(Forge.Dataset().Entity<Sale>(1).Build().Table<Sale>());
+        Assert.Single(Forge.For<Sale>().Generate(1));
+        var model = new Mutable { Name = "saved" };
+        Forge.PopulateMissing(model);
+        Assert.Equal("saved", model.Name);
+        Forge.Populate(model);
+        Assert.NotEqual("saved", model.Name);
     }
 
     [Fact]
@@ -179,6 +232,9 @@ public sealed class GenerationTests
         DateOnly BirthDate, ForgeAddress Address, string City, string PostalCode);
     public sealed record Product(string Name, decimal Price);
     public sealed record Sale(int Id, int Units, decimal Price, decimal Total, bool Paid);
+    public enum Status { Available, Pending }
+    public sealed record Aliases(string Id, string AddressLine1, string Region, string Country, string CurrencyCode,
+        string PhoneNumber, string CompanyName, string Sku, string JobTitle, string Website, string Description, string ProductName, string Password);
     public sealed class FixtureModel
     {
         public string FirstName = "";

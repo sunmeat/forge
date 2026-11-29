@@ -44,6 +44,12 @@ public sealed class DatasetAndExportTests
         Assert.Equal("FORGE_RELATIONSHIP", Assert.Throws<ForgeException>(() => unknown.Build()).Code);
         var optional = forge.Dataset().Entity<Customer>(0).Entity<Ticket>(1).Optional((Customer x) => x.Id, (Ticket x) => x.CustomerId);
         Assert.Null(Assert.Single(optional.Build().Table<Ticket>()).CustomerId);
+        var invalidStoredKey = forge.Dataset().Entity<Customer>(1).Entity<BrokenLink>(1)
+            .OneToMany((Customer x) => x.Id, (BrokenLink x) => x.CustomerId);
+        Assert.Equal("FORGE_RELATIONSHIP", Assert.Throws<ForgeException>(() => invalidStoredKey.Build()).Code);
+        var exhaustedPairs = forge.Dataset().Entity<Customer>(1).Entity<Product>(1).Entity<Link>(2)
+            .ManyToMany((Customer x) => x.Id, (Product x) => x.Id, (Link x) => x.CustomerId, (Link x) => x.ProductId);
+        Assert.Equal("FORGE_RELATIONSHIP", Assert.Throws<ForgeException>(() => exhaustedPairs.Build()).Code);
     }
 
     [Fact]
@@ -76,6 +82,39 @@ public sealed class DatasetAndExportTests
         var roundTrip = Render(rows, ForgeFormat.Csv, new ForgeExportOptions { Delimiter = ';', ProtectCsvFormulas = false });
         Assert.Contains("Item;Note;Price;Text", roundTrip, StringComparison.Ordinal);
         Assert.DoesNotContain("' =1+2", roundTrip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WideIntegersNativeIntegersAndUnicodeScalarsRemainLosslessInExports()
+    {
+        var number = System.Numerics.BigInteger.One << 200;
+        var rows = new[] { new { Wide = number, Native = (nint)(-23), Unsigned = (nuint)53, Text = new Rune(0x1f9ea), Values = new[] { 1, 2 } } };
+        using var json = JsonDocument.Parse(Render(rows, ForgeFormat.Json));
+        var row = Assert.Single(json.RootElement.EnumerateArray());
+        Assert.Equal(number.ToString(System.Globalization.CultureInfo.InvariantCulture), row.GetProperty("Wide").GetRawText());
+        Assert.Equal("🧪", row.GetProperty("Text").GetString());
+        Assert.Equal(-23, row.GetProperty("Native").GetInt32());
+        Assert.Equal(53u, row.GetProperty("Unsigned").GetUInt32());
+        var xml = XDocument.Parse(Render(rows, ForgeFormat.Xml));
+        Assert.Equal(["1", "2"], xml.Descendants("item").Select(value => value.Value));
+        Assert.Contains("CAST(X'" + Convert.ToHexString(Encoding.UTF8.GetBytes("🧪")) + "' AS TEXT)", Render(rows, ForgeFormat.Sql), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(".json", "[")]
+    [InlineData(".csv", "Id,Name")]
+    [InlineData(".xml", "<?xml")]
+    [InlineData(".sql", "INSERT INTO")]
+    public void SaveAutomaticallyChoosesEachExportFormat(string extension, string prefix)
+    {
+        var directory = Directory.CreateTempSubdirectory("forge-inferred-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "example" + extension);
+            Forge.Save<Customer>(1, path);
+            Assert.StartsWith(prefix, File.ReadAllText(path), StringComparison.Ordinal);
+        }
+        finally { directory.Delete(recursive: true); }
     }
 
     [Theory]
@@ -135,6 +174,11 @@ public sealed class DatasetAndExportTests
     public sealed record Profile(int Id, int CustomerId);
     public sealed record Link(int CustomerId, int ProductId);
     public sealed record Ticket(int Id, int? CustomerId);
+    public sealed class BrokenLink
+    {
+        public BrokenLink(int customerId) => CustomerId = customerId + 1;
+        public int CustomerId { get; }
+    }
     public sealed record ExportRow(string Text, decimal Price, Customer? Item, string? Note, [property: ForgeIgnore] string Ignored);
 
     private static ForgeDataset Generate(long seed) => Forge.Create(seed).Dataset().Entity<Order>(100).Entity<Customer>(3)

@@ -8,8 +8,8 @@
     <Description>Forge your data. Fuel your ideas. Reproducible synthetic data and type-driven fixture generation for .NET.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Data/locales.json" />
-    <None Update="Data/locales.json" Pack="true" PackagePath="data/locales.json" />
+    <None Remove="Data/locales.json" />
+    <EmbeddedResource Include="Data/locales.json" Pack="true" PackagePath="data/" />
     <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

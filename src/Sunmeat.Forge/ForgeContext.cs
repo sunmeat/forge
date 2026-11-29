@@ -6,6 +6,7 @@ namespace Sunmeat.Forge;
 /// <summary>A row-local random stream and the values available to a custom generation rule.</summary>
 public sealed partial class ForgeContext
 {
+    internal static readonly IReadOnlyDictionary<string, object?> EmptyFields = new Dictionary<string, object?>();
     private readonly LocaleData locale;
     private readonly IReadOnlyDictionary<string, object?> fields;
     private ulong state;
@@ -15,7 +16,7 @@ public sealed partial class ForgeContext
     internal ForgeContext(ulong seed, long index, ForgeOptions options, LocaleData locale, IReadOnlyDictionary<string, object?>? fields = null)
     {
         (state, Index, Options, this.locale) = (seed, index, options, locale);
-        this.fields = fields ?? new Dictionary<string, object?>();
+        this.fields = fields ?? EmptyFields;
     }
 
     /// <summary>The zero-based row index within this operation.</summary>
