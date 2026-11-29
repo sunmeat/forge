@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(ForgeFrameworks)</TargetFrameworks>
+    <PackageId>Sunmeat.Forge</PackageId>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Description>Forge your data. Fuel your ideas. Reproducible synthetic data and type-driven fixture generation for .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data/locales.json" />
+    <None Update="Data/locales.json" Pack="true" PackagePath="data/locales.json" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

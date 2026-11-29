@@ -1,0 +1,166 @@
+![Sunmeat.Forge logo](https://raw.githubusercontent.com/sunmeat/forge/main/docs/forge.png)
+
+# Sunmeat.Forge
+
+**Forge your data. Fuel your ideas.**
+
+**Realistic data. Zero repetitive code.**
+
+Forge generates localized synthetic profiles, populates public .NET models, and creates related fixtures with reproducible seeds.
+
+[![NuGet](https://img.shields.io/nuget/v/Sunmeat.Forge?label=NuGet)](https://www.nuget.org/packages/Sunmeat.Forge)
+[![CI](https://github.com/sunmeat/forge/actions/workflows/ci.yml/badge.svg)](https://github.com/sunmeat/forge/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/sunmeat/forge/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![Support development](https://img.shields.io/badge/Support_development-EA4AAA?logo=githubsponsors&logoColor=white)](https://sunmeat.dev/support)
+
+[Українська](https://github.com/sunmeat/forge/blob/main/README.uk.md)
+
+## Install
+
+Version **1.0.0** is prepared for release. Build or install from a local feed until the NuGet.org publication is approved. [Packaging and publishing](https://github.com/sunmeat/forge/blob/main/docs/publishing.md)
+
+After publication install the pinned version with the .NET CLI.
+
+```shell
+dotnet add package Sunmeat.Forge --version 1.0.0
+```
+
+Forge targets .NET 8, 9, 10 and 11. [Compatibility](https://github.com/sunmeat/forge/blob/main/docs/compatibility.md)
+
+## Quick start
+
+### Generate a fixture in one line
+
+```csharp
+using Sunmeat.Forge;
+
+var row = Forge.Generate<Customer>();
+Console.WriteLine(row.Email);
+
+record Customer(int Id, string FullName, string Email, DateOnly BirthDate, int Age);
+```
+
+### Fix the locale, seed and reference date
+
+```csharp
+using Sunmeat.Forge;
+
+var forge = Forge.Create(new ForgeOptions
+{
+    Locale = "uk-UA",
+    Seed = 42,
+    ReferenceDate = new DateOnly(2025, 1, 1)
+});
+var profiles = forge.Generate<ForgePerson>(3);
+Console.WriteLine(profiles[0].Address.City);
+```
+
+### Compute dependent values
+
+```csharp
+using Sunmeat.Forge;
+
+var sales = Forge.Create(42).For<Sale>()
+    .Rule(x => x.Quantity).Between(1, 10)
+    .Rule(x => x.UnitPrice).Between(10m, 50m)
+    .Rule(x => x.Total).Use(row => row.Get<int>(nameof(Sale.Quantity)) * row.Get<decimal>(nameof(Sale.UnitPrice)),
+        x => x.Quantity, x => x.UnitPrice)
+    .Generate(10);
+Console.WriteLine(sales.Count);
+
+record Sale(int Quantity, decimal UnitPrice, decimal Total);
+```
+
+### Generate related tables and export rows
+
+```csharp
+using Sunmeat.Forge;
+
+var dataset = Forge.Create(42).Dataset()
+    .Entity<Customer>(5)
+    .Entity<Order>(20)
+    .OneToMany((Customer customer) => customer.Id, (Order order) => order.CustomerId)
+    .Build();
+using var stream = new MemoryStream();
+ForgeExport.Write(dataset.Table<Order>(), stream, ForgeFormat.JsonLines);
+Console.WriteLine(stream.Length);
+
+record Customer(int Id, string Name);
+record Order(int Id, int CustomerId, decimal Price);
+```
+
+## Built-in generators
+
+Generate names, correlated profiles, addresses, example-domain emails and URLs, safe phone fixtures, companies, products, job titles, localized text, dates, currency codes, numbers, GUIDs, and statistical distributions. The core also generates public model graphs, collections, and records.
+
+Bundled locales include `uk-UA`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `it-IT`, `pl-PL`, `pt-BR` and `ja-JP`.
+
+## Documentation and examples
+
+[Quick start](https://github.com/sunmeat/forge/blob/main/docs/getting-started.md) · [Generator catalog](https://github.com/sunmeat/forge/blob/main/docs/generator-catalog.md) · [Locale data](https://github.com/sunmeat/forge/blob/main/docs/data-sources.md) · [Related datasets](https://github.com/sunmeat/forge/blob/main/docs/related-entities.md) · [Export](https://github.com/sunmeat/forge/blob/main/docs/export.md) · [Screenshots](https://github.com/sunmeat/forge/blob/main/docs/html-reports.md) · [Benchmarks](https://github.com/sunmeat/forge/blob/main/docs/benchmarks.md)
+
+## Sunmeat ecosystem
+
+| Library | Purpose |
+| --- | --- |
+| [Sunmeat.Prism](https://github.com/sunmeat/prism) | Serialization |
+| [Sunmeat.Pulse](https://github.com/sunmeat/pulse) | Structured logging |
+| [Sunmeat.Guard](https://github.com/sunmeat/guard) | Validation |
+| [Sunmeat.Diff](https://github.com/sunmeat/diff) | Data comparison and patches |
+| [Sunmeat.Morph](https://github.com/sunmeat/morph) | Object mapping |
+| [Sunmeat.Forge](https://github.com/sunmeat/forge) | Synthetic data and fixtures |
+
+---
+
+## ❤️ Support the project
+
+Sunmeat.Forge is free, open-source software created and
+maintained by an independent developer.
+
+If Forge saves you time, makes testing easier, or helps
+you build better applications, consider supporting its
+continued development.
+
+Building free developer tools takes time, effort,
+curiosity, and resources.
+
+Your support helps fund:
+
+- New generators and realistic synthetic datasets.
+- More languages and international localization.
+- Performance improvements and optimizations.
+- Documentation, examples, and automated tests.
+- Long-term maintenance and platform compatibility.
+- Development tools, infrastructure, and AI-assisted
+  development subscriptions, including ChatGPT.
+- New open-source .NET libraries for the community.
+
+Every contribution, regardless of its size, makes a difference.
+
+Even a small donation can help turn the next idea
+into another free tool for developers.
+
+If this library saved you an hour, consider helping
+the developer create the next one.
+
+[![Support development](https://img.shields.io/badge/Support_development-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://sunmeat.dev/support)
+
+[![Patreon](https://img.shields.io/badge/Patreon-000000?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/sunmeat)
+[![Monobank](https://img.shields.io/badge/Monobank-181717?style=for-the-badge&logoColor=white)](https://send.monobank.ua/2YRyvEGWAn)
+
+Financial support is entirely optional.
+All library features remain free and open source.
+
+You can also support the project by starring the repository,
+reporting issues, contributing code, or sharing Forge with
+other developers.
+
+[![Star on GitHub](https://img.shields.io/badge/Star_on_GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sunmeat/forge)
+[![Developer website](https://img.shields.io/badge/sunmeat.dev-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://sunmeat.dev/)
+
+---
+
+**Built with curiosity. Shared with the community.**
+
+Copyright © 2026 Oleksandr Zahoruiko · [sunmeat.dev](https://sunmeat.dev/)

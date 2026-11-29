@@ -1,0 +1,801 @@
+[
+  {
+    "Tag": "en-US",
+    "Country": "United States",
+    "Currency": "USD",
+    "DialCode": "1",
+    "FamilyFirst": false,
+    "Given": [
+      "Avery",
+      "Jordan",
+      "Taylor",
+      "Harper",
+      "Morgan",
+      "Casey",
+      "Quinn",
+      "Rowan",
+      "Maya",
+      "Elijah",
+      "Zoe",
+      "Ethan"
+    ],
+    "Family": [
+      "Bennett",
+      "Carter",
+      "Reed",
+      "Brooks",
+      "Parker",
+      "Rivera",
+      "Ross",
+      "Nguyen",
+      "Price",
+      "Baker"
+    ],
+    "Places": [
+      {
+        "City": "Portland",
+        "Region": "Oregon",
+        "PostalCode": "97201"
+      },
+      {
+        "City": "Seattle",
+        "Region": "Washington",
+        "PostalCode": "98101"
+      },
+      {
+        "City": "Boston",
+        "Region": "Massachusetts",
+        "PostalCode": "02108"
+      }
+    ],
+    "Streets": [
+      "Blue Lantern Avenue",
+      "Paper Finch Way",
+      "Quiet Orbit Lane"
+    ],
+    "CompanyWords": [
+      "Lantern",
+      "Paper",
+      "Meadow",
+      "Northstar"
+    ],
+    "CompanySuffix": "Studio",
+    "Products": [
+      "Desk lamp",
+      "Canvas backpack",
+      "Travel tumbler",
+      "Pocket notebook"
+    ],
+    "Jobs": [
+      "Librarian",
+      "Systems analyst",
+      "Product designer"
+    ],
+    "Sentences": [
+      "Small changes make the workshop easier to use.",
+      "A blue lantern lit the trail before sunrise.",
+      "The library opened its doors for the evening class."
+    ]
+  },
+  {
+    "Tag": "en-GB",
+    "Country": "United Kingdom",
+    "Currency": "GBP",
+    "DialCode": "44",
+    "FamilyFirst": false,
+    "Given": [
+      "Amelia",
+      "Isla",
+      "Florence",
+      "Freya",
+      "Oliver",
+      "Arthur",
+      "Theo",
+      "Sophie",
+      "Hugo",
+      "Ellis"
+    ],
+    "Family": [
+      "Clarke",
+      "Hughes",
+      "Fletcher",
+      "Shaw",
+      "Murray",
+      "Davies",
+      "Reid",
+      "Patel"
+    ],
+    "Places": [
+      {
+        "City": "London",
+        "Region": "Greater London",
+        "PostalCode": "SW1A 1AA"
+      },
+      {
+        "City": "Edinburgh",
+        "Region": "Scotland",
+        "PostalCode": "EH1 1YZ"
+      },
+      {
+        "City": "Cardiff",
+        "Region": "Wales",
+        "PostalCode": "CF10 1EP"
+      }
+    ],
+    "Streets": [
+      "Copper Wren Close",
+      "Silver Kettle Road",
+      "Moonlit Teacup Mews"
+    ],
+    "CompanyWords": [
+      "Oak",
+      "Field",
+      "Wren",
+      "Harbour"
+    ],
+    "CompanySuffix": "Ltd",
+    "Products": [
+      "Wool scarf",
+      "Ceramic mug",
+      "Sketchbook",
+      "Bicycle bell"
+    ],
+    "Jobs": [
+      "Curator",
+      "Surveyor",
+      "Architect"
+    ],
+    "Sentences": [
+      "The market square was quiet before the rain.",
+      "The courier left a parcel at the studio.",
+      "A visitor borrowed a map of the town."
+    ]
+  },
+  {
+    "Tag": "uk-UA",
+    "Country": "Україна",
+    "Currency": "UAH",
+    "DialCode": "380",
+    "FamilyFirst": false,
+    "Given": [
+      "Софія",
+      "Соломія",
+      "Марта",
+      "Ірина",
+      "Олена",
+      "Оксана",
+      "Катерина",
+      "Єва",
+      "Уляна",
+      "Ярина",
+      "Марія",
+      "Леся",
+      "Лада",
+      "Андрій",
+      "Микола",
+      "Данило",
+      "Богдан",
+      "Тарас",
+      "Степан",
+      "Остап",
+      "Назар",
+      "Лев",
+      "Ілля",
+      "Юрій",
+      "Матвій",
+      "Мар’ян",
+      "Лук’ян"
+    ],
+    "Family": [
+      "Коваль",
+      "Шевчук",
+      "Кравчук",
+      "Мельник",
+      "Ткачук",
+      "Бондар",
+      "Олійник",
+      "Гончар",
+      "Романюк",
+      "Лисенко",
+      "Ткаченко",
+      "Петренко",
+      "Кучер",
+      "Савчук",
+      "Макаренко",
+      "Козак",
+      "Мороз",
+      "Дяченко",
+      "Вовк",
+      "Яремчук"
+    ],
+    "Places": [
+      {
+        "City": "Київ",
+        "Region": "Київ",
+        "PostalCode": "01001"
+      },
+      {
+        "City": "Львів",
+        "Region": "Львівська область",
+        "PostalCode": "79000"
+      },
+      {
+        "City": "Одеса",
+        "Region": "Одеська область",
+        "PostalCode": "65000"
+      },
+      {
+        "City": "Чернівці",
+        "Region": "Чернівецька область",
+        "PostalCode": "58000"
+      },
+      {
+        "City": "Черкаси",
+        "Region": "Черкаська область",
+        "PostalCode": "18000"
+      },
+      {
+        "City": "Луцьк",
+        "Region": "Волинська область",
+        "PostalCode": "43000"
+      },
+      {
+        "City": "Ужгород",
+        "Region": "Закарпатська область",
+        "PostalCode": "88000"
+      },
+      {
+        "City": "Полтава",
+        "Region": "Полтавська область",
+        "PostalCode": "36000"
+      }
+    ],
+    "Streets": [
+      "вулиця Синього Ліхтаря",
+      "провулок Паперових Птахів",
+      "вулиця Тихих Орбіт",
+      "вулиця Намальованих Дощів"
+    ],
+    "CompanyWords": [
+      "Обрій",
+      "Майстерня",
+      "Джерело",
+      "Мідний",
+      "Ліхтар",
+      "Крила"
+    ],
+    "CompanySuffix": "ТОВ",
+    "Products": [
+      "Лляна торба",
+      "Керамічне горнятко",
+      "Паперовий блокнот",
+      "Світлодіодна лампа",
+      "Плетений кошик",
+      "Настільний годинник"
+    ],
+    "Jobs": [
+      "Бібліотекар",
+      "Архітектор",
+      "Редактор",
+      "Інженер",
+      "Ілюстратор"
+    ],
+    "Sentences": [
+      "Синій ліхтар освітлював стежку перед світанком.",
+      "У майстерні пахло деревом і свіжою фарбою.",
+      "Гості залишили відгуки про виставку в паперовому зошиті.",
+      "Мешканці об’єдналися, щоб упорядкувати подвір’я."
+    ]
+  },
+  {
+    "Tag": "fr-FR",
+    "Country": "France",
+    "Currency": "EUR",
+    "DialCode": "33",
+    "FamilyFirst": false,
+    "Given": [
+      "Camille",
+      "Louise",
+      "Inès",
+      "Jade",
+      "Émile",
+      "Gabriel",
+      "Hugo",
+      "Léa",
+      "Maël",
+      "Anaïs"
+    ],
+    "Family": [
+      "Bernard",
+      "Moreau",
+      "Dubois",
+      "Petit",
+      "Laurent",
+      "Girard",
+      "Roux",
+      "Lefèvre"
+    ],
+    "Places": [
+      {
+        "City": "Paris",
+        "Region": "Île-de-France",
+        "PostalCode": "75001"
+      },
+      {
+        "City": "Lyon",
+        "Region": "Auvergne-Rhône-Alpes",
+        "PostalCode": "69001"
+      },
+      {
+        "City": "Nantes",
+        "Region": "Pays de la Loire",
+        "PostalCode": "44000"
+      }
+    ],
+    "Streets": [
+      "rue des Lucioles de papier",
+      "allée des Théières bleues",
+      "rue des Lanternes imaginaires"
+    ],
+    "CompanyWords": [
+      "Brume",
+      "Atelier",
+      "Cuivre",
+      "Lucioles"
+    ],
+    "CompanySuffix": "SARL",
+    "Products": [
+      "Tasse en céramique",
+      "Sac de toile",
+      "Carnet de dessin"
+    ],
+    "Jobs": [
+      "Éditrice",
+      "Architecte",
+      "Bibliothécaire"
+    ],
+    "Sentences": [
+      "La petite bibliothèque ouvre à la tombée de la nuit.",
+      "Un carnet bleu attend sur la table de l’atelier.",
+      "Le marché reprend après l’averse."
+    ]
+  },
+  {
+    "Tag": "de-DE",
+    "Country": "Deutschland",
+    "Currency": "EUR",
+    "DialCode": "49",
+    "FamilyFirst": false,
+    "Given": [
+      "Mia",
+      "Lena",
+      "Emilia",
+      "Lea",
+      "Jonas",
+      "Finn",
+      "Paul",
+      "Emil",
+      "Lina",
+      "Marie"
+    ],
+    "Family": [
+      "Müller",
+      "Schneider",
+      "Weber",
+      "Fischer",
+      "Wagner",
+      "Becker",
+      "Hoffmann",
+      "Klein"
+    ],
+    "Places": [
+      {
+        "City": "Berlin",
+        "Region": "Berlin",
+        "PostalCode": "10115"
+      },
+      {
+        "City": "Hamburg",
+        "Region": "Hamburg",
+        "PostalCode": "20095"
+      },
+      {
+        "City": "München",
+        "Region": "Bayern",
+        "PostalCode": "80331"
+      }
+    ],
+    "Streets": [
+      "Papierfinkenweg",
+      "Blaulaternengasse",
+      "Kupferteekannenstraße"
+    ],
+    "CompanyWords": [
+      "Kiefer",
+      "Kupfer",
+      "Fink",
+      "Licht"
+    ],
+    "CompanySuffix": "GmbH",
+    "Products": [
+      "Skizzenbuch",
+      "Wollschal",
+      "Tischleuchte"
+    ],
+    "Jobs": [
+      "Architektin",
+      "Buchhändler",
+      "Redakteurin"
+    ],
+    "Sentences": [
+      "Im Lesesaal stand eine alte Uhr.",
+      "Der leichte Regen endete vor dem Abend.",
+      "Eine Zeichnung lag auf dem Tisch."
+    ]
+  },
+  {
+    "Tag": "es-ES",
+    "Country": "España",
+    "Currency": "EUR",
+    "DialCode": "34",
+    "FamilyFirst": false,
+    "Given": [
+      "Lucía",
+      "Alba",
+      "Carmen",
+      "Inés",
+      "Álvaro",
+      "Pablo",
+      "Mateo",
+      "Hugo",
+      "Marta",
+      "Isabel"
+    ],
+    "Family": [
+      "García López",
+      "Martín Ruiz",
+      "Vega Sánchez",
+      "Torres Romero",
+      "Navarro Gil",
+      "Moreno Díaz",
+      "Sanz Vidal",
+      "Román Ortega"
+    ],
+    "Places": [
+      {
+        "City": "Madrid",
+        "Region": "Comunidad de Madrid",
+        "PostalCode": "28001"
+      },
+      {
+        "City": "Valencia",
+        "Region": "Comunitat Valenciana",
+        "PostalCode": "46001"
+      },
+      {
+        "City": "Sevilla",
+        "Region": "Andalucía",
+        "PostalCode": "41001"
+      }
+    ],
+    "Streets": [
+      "Calle de las Linternas de Papel",
+      "Paseo del Cuaderno Azul",
+      "Calle del Huerto Inventado"
+    ],
+    "CompanyWords": [
+      "Cobre",
+      "Huerto",
+      "Nube",
+      "Sendero"
+    ],
+    "CompanySuffix": "S. L.",
+    "Products": [
+      "Cuaderno de dibujo",
+      "Bolsa de lona",
+      "Taza de cerámica"
+    ],
+    "Jobs": [
+      "Bibliotecaria",
+      "Arquitecto",
+      "Ilustradora"
+    ],
+    "Sentences": [
+      "El cuaderno estaba abierto sobre la mesa.",
+      "La feria terminó antes de que empezara a llover.",
+      "Las luces del taller siguieron encendidas."
+    ]
+  },
+  {
+    "Tag": "it-IT",
+    "Country": "Italia",
+    "Currency": "EUR",
+    "DialCode": "39",
+    "FamilyFirst": false,
+    "Given": [
+      "Giulia",
+      "Sofia",
+      "Chiara",
+      "Elena",
+      "Leonardo",
+      "Matteo",
+      "Luca",
+      "Marco",
+      "Lorenzo",
+      "Ilaria"
+    ],
+    "Family": [
+      "Rossi",
+      "Bianchi",
+      "Russo",
+      "Romano",
+      "Costa",
+      "Marino",
+      "Greco",
+      "Gallo"
+    ],
+    "Places": [
+      {
+        "City": "Roma",
+        "Region": "Lazio",
+        "PostalCode": "00118"
+      },
+      {
+        "City": "Milano",
+        "Region": "Lombardia",
+        "PostalCode": "20121"
+      },
+      {
+        "City": "Bologna",
+        "Region": "Emilia-Romagna",
+        "PostalCode": "40121"
+      }
+    ],
+    "Streets": [
+      "Via delle Lanterne di Carta",
+      "Vicolo della Tazza Blu",
+      "Via dei Ghirigori"
+    ],
+    "CompanyWords": [
+      "Rame",
+      "Cedro",
+      "Orizzonte",
+      "Lanterna"
+    ],
+    "CompanySuffix": "S.r.l.",
+    "Products": [
+      "Tazza di ceramica",
+      "Borsa di tela",
+      "Quaderno a righe"
+    ],
+    "Jobs": [
+      "Bibliotecaria",
+      "Architetto",
+      "Illustratrice"
+    ],
+    "Sentences": [
+      "Una luce morbida illuminava il laboratorio.",
+      "Sul tavolo c’erano un quaderno e una tazza.",
+      "Il mercato riaprì dopo la pioggia."
+    ]
+  },
+  {
+    "Tag": "pl-PL",
+    "Country": "Polska",
+    "Currency": "PLN",
+    "DialCode": "48",
+    "FamilyFirst": false,
+    "Given": [
+      "Zofia",
+      "Hanna",
+      "Maja",
+      "Maria",
+      "Jan",
+      "Antoni",
+      "Adam",
+      "Jakub",
+      "Iga",
+      "Michał"
+    ],
+    "Family": [
+      "Nowak",
+      "Wójcik",
+      "Kowalczyk",
+      "Kamiński",
+      "Zieliński",
+      "Kaczmarek",
+      "Król",
+      "Mazur"
+    ],
+    "Places": [
+      {
+        "City": "Warszawa",
+        "Region": "mazowieckie",
+        "PostalCode": "00-001"
+      },
+      {
+        "City": "Kraków",
+        "Region": "małopolskie",
+        "PostalCode": "31-001"
+      },
+      {
+        "City": "Gdańsk",
+        "Region": "pomorskie",
+        "PostalCode": "80-001"
+      }
+    ],
+    "Streets": [
+      "ul. Papierowych Latarni",
+      "ul. Błękitnej Filiżanki",
+      "ul. Miedzianych Kruków"
+    ],
+    "CompanyWords": [
+      "Brzoza",
+      "Miedź",
+      "Kruk",
+      "Horyzont"
+    ],
+    "CompanySuffix": "sp. z o.o.",
+    "Products": [
+      "Kubek ceramiczny",
+      "Torba płócienna",
+      "Zeszyt w linie"
+    ],
+    "Jobs": [
+      "Bibliotekarz",
+      "Architekt",
+      "Ilustratorka"
+    ],
+    "Sentences": [
+      "Wieczorem w bibliotece odbył się wykład.",
+      "Po deszczu rynek znów się zapełnił.",
+      "Na stole leżał zeszyt z rysunkami."
+    ]
+  },
+  {
+    "Tag": "pt-BR",
+    "Country": "Brasil",
+    "Currency": "BRL",
+    "DialCode": "55",
+    "FamilyFirst": false,
+    "Given": [
+      "Ana",
+      "Helena",
+      "Luísa",
+      "Sofia",
+      "João",
+      "Miguel",
+      "Davi",
+      "Rafael",
+      "Lívia",
+      "Caio"
+    ],
+    "Family": [
+      "Silva",
+      "Santos",
+      "Oliveira",
+      "Souza",
+      "Rocha",
+      "Lima",
+      "Almeida",
+      "Ribeiro"
+    ],
+    "Places": [
+      {
+        "City": "São Paulo",
+        "Region": "São Paulo",
+        "PostalCode": "01001-000"
+      },
+      {
+        "City": "Rio de Janeiro",
+        "Region": "Rio de Janeiro",
+        "PostalCode": "20010-000"
+      },
+      {
+        "City": "Curitiba",
+        "Region": "Paraná",
+        "PostalCode": "80010-000"
+      }
+    ],
+    "Streets": [
+      "Rua das Lanternas de Papel",
+      "Travessa da Caneca Azul",
+      "Rua do Pomar Imaginário"
+    ],
+    "CompanyWords": [
+      "Cobre",
+      "Cedro",
+      "Nuvem",
+      "Quintal"
+    ],
+    "CompanySuffix": "Ltda.",
+    "Products": [
+      "Caneca de cerâmica",
+      "Bolsa de lona",
+      "Caderno pautado"
+    ],
+    "Jobs": [
+      "Bibliotecária",
+      "Arquiteto",
+      "Ilustradora"
+    ],
+    "Sentences": [
+      "A oficina ficou aberta até o anoitecer.",
+      "O caderno azul estava sobre a mesa.",
+      "A feira voltou depois da chuva."
+    ]
+  },
+  {
+    "Tag": "ja-JP",
+    "Country": "日本",
+    "Currency": "JPY",
+    "DialCode": "81",
+    "FamilyFirst": true,
+    "Given": [
+      "結衣",
+      "葵",
+      "凛",
+      "美咲",
+      "陽菜",
+      "蓮",
+      "湊",
+      "悠斗",
+      "春樹",
+      "陸"
+    ],
+    "Family": [
+      "佐藤",
+      "鈴木",
+      "高橋",
+      "田中",
+      "伊藤",
+      "渡辺",
+      "山本",
+      "中村"
+    ],
+    "Places": [
+      {
+        "City": "千代田区",
+        "Region": "東京都",
+        "PostalCode": "100-0001"
+      },
+      {
+        "City": "北区",
+        "Region": "大阪府大阪市",
+        "PostalCode": "530-0001"
+      },
+      {
+        "City": "中区",
+        "Region": "神奈川県横浜市",
+        "PostalCode": "231-0001"
+      }
+    ],
+    "Streets": [
+      "紙灯町",
+      "青杯町",
+      "星庭町"
+    ],
+    "CompanyWords": [
+      "青葉",
+      "紙灯",
+      "風庭",
+      "星川"
+    ],
+    "CompanySuffix": "商会",
+    "Products": [
+      "陶器のマグ",
+      "布のかばん",
+      "方眼ノート"
+    ],
+    "Jobs": [
+      "司書",
+      "建築士",
+      "編集者"
+    ],
+    "Sentences": [
+      "雨がやむと市場に人が戻った。",
+      "工房の机には青いノートがあった。",
+      "図書館では夕方に読書会が開かれた。"
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Sunmeat.Forge</title>
+  <defs><linearGradient id="ember" x2="0.88" y2="1"><stop stop-color="#ffe998"/><stop offset=".52" stop-color="#ffae37"/><stop offset="1" stop-color="#e95a28"/></linearGradient></defs>
+  <path fill="#242936" stroke="#fdb143" stroke-width="2" d="M64 4 113 28a13 13 0 0 1 7 12v48a13 13 0 0 1-7 12l-49 24-49-24a13 13 0 0 1-7-12V40a13 13 0 0 1 7-12Z"/>
+  <path fill="url(#ember)" d="M23 56h82l-12 18-17 6v10l11 10H43l11-10V79L39 73Z"/>
+  <path fill="#272632" opacity=".22" d="M39 73h54l-17 7v10l11 10H43l11-10V79Z"/>
+  <path fill="#fff2b8" d="m63 24 10 11-10 12-10-12Z"/>
+  <path fill="#ffb942" d="m85 34 9 8-8 8-8-8ZM40 37l7 7-7 7-7-7Z"/>
+  <path fill="#ffca63" d="m64 14 4 4-4 4-4-4Z"/>
+</svg>
