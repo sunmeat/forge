@@ -77,9 +77,27 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         var slots = contract.Slots;
         if (rules is not null) ValidateKeys(rules.Keys);
         if (overrides is not null) ValidateKeys(overrides.Keys);
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (rules is not null)
+            foreach (var rule in rules.Values)
+            {
+                var at = path + "." + rule.Name;
+                if (rule.Fallback is not null && rule.Condition is null)
+                    throw Error("FORGE_MEMBER", at, "An alternative generator requires a condition.");
+                if (rule.NullChance > 0 && !slots[rule.Name].Nullable)
+                    throw Error("FORGE_MEMBER_VALUE", at, "A non-nullable member cannot have a positive null probability.");
+                if (!rule.Ignored) continue;
+                var member = contract.Members.FirstOrDefault(item => item.Name.Equals(rule.Name, StringComparison.OrdinalIgnoreCase));
+                if (member is null || !member.CanWrite || member.Required || constructor?.Parameters.Contains(rule.Name) == true ||
+                    overrides?.ContainsKey(rule.Name) == true || rule.Value is not null || rule.Condition is not null || rule.Fallback is not null ||
+                    rule.Comparer is not null || rule.NullChance is not null)
+                    throw Error("FORGE_MEMBER", at, "Ignore requires a non-required writable member without constructor binding or other rules.");
+                ignored.Add(rule.Name);
+            }
         var values = new Dictionary<string, object?>(slots.Count, StringComparer.OrdinalIgnoreCase);
         var resolving = rules?.Count > 0 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
-        foreach (var slot in slots.Values) GetValue(slot.Name);
+        foreach (var slot in slots.Values)
+            if (!ignored.Contains(slot.Name)) GetValue(slot.Name);
         if (depth == 0) RootValues = values;
         object result;
         try
@@ -104,7 +122,7 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         {
             if (member.Required && (member.Ignored || !member.CanWrite) && constructor?.SetsRequired != true)
                 throw Error("FORGE_REQUIRED", path + "." + member.Name, "A required member cannot be populated.");
-            if (!member.Ignored && member.CanWrite && constructor?.Parameters.Contains(member.Name) != true)
+            if (!member.Ignored && !ignored.Contains(member.Name) && member.CanWrite && constructor?.Parameters.Contains(member.Name) != true)
                 member.Write(result, values[member.Name], path + "." + member.Name);
         }
         return result;
@@ -119,15 +137,21 @@ internal sealed class ObjectSession(ForgeOptions options, CancellationToken toke
         {
             if (values.ContainsKey(name)) return;
             var at = path + "." + name;
+            if (ignored.Contains(name)) throw Error("FORGE_DEPENDENCY", at, "An ignored member cannot be a generation dependency.");
             if (resolving?.Add(name) == false) throw Error("FORGE_DEPENDENCY", at, "Member dependencies contain a cycle.");
             if (!slots.TryGetValue(name, out var slot)) throw Error("FORGE_DEPENDENCY", at, "The dependency cannot be generated.");
             object? value;
             if (overrides is not null && overrides.TryGetValue(name, out var supplied)) value = supplied;
-            else if (rules is not null && rules.TryGetValue(name, out var rule) && rule.Value is not null)
+            else if (rules is not null && rules.TryGetValue(name, out var rule) &&
+                (rule.Value is not null || rule.Condition is not null || rule.NullChance is not null))
             {
                 foreach (var dependency in rule.Dependencies) GetValue(dependency);
+                foreach (var dependency in rule.ConditionDependencies ?? []) GetValue(dependency);
+                foreach (var dependency in rule.FallbackDependencies ?? []) GetValue(dependency);
                 var local = context.Child(values);
-                value = rule.Condition?.Invoke(local) != false ? rule.Value(local) : Default();
+                if (rule.NullChance is double chance && local.Bool(chance)) value = null;
+                else if (rule.Condition?.Invoke(local) == false) value = rule.Fallback is null ? Default() : rule.Fallback(local);
+                else value = rule.Value is null ? Default() : rule.Value(local);
             }
             else value = Default();
             if (value is null ? !slot.Nullable : !(Nullable.GetUnderlyingType(slot.Type) ?? slot.Type).IsInstanceOfType(value))

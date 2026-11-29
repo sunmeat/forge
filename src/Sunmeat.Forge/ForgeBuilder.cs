@@ -4,7 +4,9 @@ using System.Reflection;
 namespace Sunmeat.Forge;
 
 internal sealed record MemberRule(string Name, Func<ForgeContext, object?>? Value, string[] Dependencies,
-    Func<ForgeContext, bool>? Condition, IEqualityComparer<object?>? Comparer);
+    Func<ForgeContext, bool>? Condition, IEqualityComparer<object?>? Comparer, bool Ignored = false,
+    double? NullChance = null, Func<ForgeContext, object?>? Fallback = null,
+    string[]? ConditionDependencies = null, string[]? FallbackDependencies = null);
 internal sealed record RuleSet<T>(IReadOnlyDictionary<string, MemberRule> Members, Func<T, bool>[] Constraints);
 
 /// <summary>Defines typed member generation and whole-row constraints.</summary>
@@ -18,6 +20,16 @@ public sealed class ForgeBuilder<T>
 
     /// <summary>Selects a public field or property for configuration.</summary>
     public ForgeMemberRule<T, TValue> Rule<TValue>(Expression<Func<T, TValue>> member) => new(this, Selector.Name(member));
+    /// <summary>Leaves a non-required, non-constructor-bound member at its initialized value.</summary>
+    public ForgeBuilder<T> Ignore<TValue>(Expression<Func<T, TValue>> member)
+    {
+        Rule(member).Ignore();
+        return this;
+    }
+    /// <summary>Generates a single configured fixture.</summary>
+    public T Generate() => Build().Generate();
+    /// <summary>Reserves a reproducible configured fixture stream.</summary>
+    public IEnumerable<T> Stream(int count, CancellationToken cancellationToken = default) => Build().Stream(count, cancellationToken);
     /// <summary>Requires generated rows to satisfy a predicate within the configured attempt budget.</summary>
     public ForgeBuilder<T> Require(Func<T, bool> predicate)
     {
@@ -53,11 +65,58 @@ public sealed class ForgeMemberRule<T, TValue>
         owner.Update(name, rule => rule with { Value = row => factory(row), Dependencies = dependencies.Select(Selector.Name).ToArray() });
         return this;
     }
+    /// <summary>Selects uniformly from a nonempty set of values. Copies the input array.</summary>
+    public ForgeMemberRule<T, TValue> OneOf(params TValue[] choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        if (choices.Length == 0) throw new ArgumentException("At least one choice is required.", nameof(choices));
+        var copy = choices.ToArray();
+        return Use(row => row.Pick(copy));
+    }
+    /// <summary>Selects from values with finite nonnegative weights. Copies the input array.</summary>
+    public ForgeMemberRule<T, TValue> Weighted(params (TValue Value, double Weight)[] choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        var copy = choices.ToArray();
+        if (copy.Any(choice => !double.IsFinite(choice.Weight) || choice.Weight < 0) ||
+            !double.IsFinite(copy.Sum(choice => choice.Weight)) || copy.Sum(choice => choice.Weight) <= 0)
+            throw new ArgumentOutOfRangeException(nameof(choices));
+        return Use(row => row.WeightedPick(copy));
+    }
+    /// <summary>Computes a value from declared member dependencies.</summary>
+    public ForgeMemberRule<T, TValue> Compute(Func<ForgeContext, TValue> factory, params Expression<Func<T, object?>>[] dependencies) =>
+        Use(factory, dependencies);
+    /// <summary>Sets an alternative constant for a false condition.</summary>
+    public ForgeMemberRule<T, TValue> Otherwise(TValue value) => OtherwiseUse(_ => value);
+    /// <summary>Sets an alternative generator for a false condition.</summary>
+    public ForgeMemberRule<T, TValue> OtherwiseUse(Func<ForgeContext, TValue> factory, params Expression<Func<T, object?>>[] dependencies)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(dependencies);
+        owner.Update(name, rule => rule with { Fallback = row => factory(row), FallbackDependencies = dependencies.Select(Selector.Name).ToArray() });
+        return this;
+    }
+    /// <summary>Applies an independent probability of null to a nullable member.</summary>
+    public ForgeMemberRule<T, TValue> NullProbability(double probability)
+    {
+        if (!(probability >= 0 && probability <= 1)) throw new ArgumentOutOfRangeException(nameof(probability));
+        owner.Update(name, rule => rule with { NullChance = probability });
+        return this;
+    }
+    /// <summary>Leaves a non-required, non-constructor-bound member at its initialized value.</summary>
+    public ForgeMemberRule<T, TValue> Ignore()
+    {
+        owner.Update(name, rule => rule with { Ignored = true });
+        return this;
+    }
     /// <summary>Uses the rule when the predicate holds and automatic generation otherwise.</summary>
-    public ForgeMemberRule<T, TValue> When(Func<ForgeContext, bool> predicate)
+    public ForgeMemberRule<T, TValue> When(Func<ForgeContext, bool> predicate) => When(predicate, []);
+    /// <summary>Uses a condition with declared member dependencies.</summary>
+    public ForgeMemberRule<T, TValue> When(Func<ForgeContext, bool> predicate, params Expression<Func<T, object?>>[] dependencies)
     {
         ArgumentNullException.ThrowIfNull(predicate);
-        owner.Update(name, rule => rule with { Condition = predicate });
+        ArgumentNullException.ThrowIfNull(dependencies);
+        owner.Update(name, rule => rule with { Condition = predicate, ConditionDependencies = dependencies.Select(Selector.Name).ToArray() });
         return this;
     }
     /// <summary>Reserves distinct member values within one batch or stream enumeration.</summary>
@@ -68,6 +127,12 @@ public sealed class ForgeMemberRule<T, TValue>
     }
     /// <summary>Continues configuring another member.</summary>
     public ForgeMemberRule<T, TOther> Rule<TOther>(Expression<Func<T, TOther>> member) => owner.Rule(member);
+    /// <summary>Leaves another non-required, non-constructor-bound member initialized.</summary>
+    public ForgeBuilder<T> Ignore<TOther>(Expression<Func<T, TOther>> member) => owner.Ignore(member);
+    /// <summary>Generates a single configured fixture.</summary>
+    public T Generate() => owner.Generate();
+    /// <summary>Reserves a reproducible configured fixture stream.</summary>
+    public IEnumerable<T> Stream(int count, CancellationToken cancellationToken = default) => owner.Stream(count, cancellationToken);
     /// <summary>Continues by adding a whole-row constraint.</summary>
     public ForgeBuilder<T> Require(Func<T, bool> predicate) => owner.Require(predicate);
     /// <summary>Builds a reusable configured generator.</summary>
@@ -83,7 +148,7 @@ public sealed class ForgeMemberRule<T, TValue>
 }
 
 /// <summary>Type-safe range and sequence rules.</summary>
-public static class ForgeRules
+public static partial class ForgeRules
 {
     /// <summary>Generates integers within inclusive bounds.</summary>
     public static ForgeMemberRule<T, int> Between<T>(this ForgeMemberRule<T, int> rule, int min, int max) => rule.Use(row => row.Int(min, max));
