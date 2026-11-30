@@ -86,6 +86,8 @@ public sealed partial class ForgeContext
     }
     /// <summary>Samples a date within inclusive bounds.</summary>
     public DateOnly Date(DateOnly min, DateOnly max) => DateOnly.FromDayNumber(Int(min.DayNumber, max.DayNumber));
+    /// <summary>Formats a date using the selected locale's culture.</summary>
+    public string FormatDate(DateOnly value, string format = "d") => locale.FormatDate(value, format);
     /// <summary>Returns a localized given name.</summary>
     public string FirstName() => Pick(locale.Given);
     /// <summary>Returns a localized family name.</summary>
@@ -98,7 +100,7 @@ public sealed partial class ForgeContext
         if (person is not null) return person;
         var given = FirstName();
         var family = LastName();
-        var full = locale.FamilyFirst ? $"{family} {given}" : $"{given} {family}";
+        var full = locale.FamilyFirst ? family + locale.NameSeparator + given : given + locale.NameSeparator + family;
         var date = Date(Options.ReferenceDate.AddYears(-75), Options.ReferenceDate.AddYears(-18));
         var age = Options.ReferenceDate.Year - date.Year;
         if (date.AddYears(age) > Options.ReferenceDate) age--;
@@ -111,7 +113,7 @@ public sealed partial class ForgeContext
     {
         "en-US" => I($"+1 202 555 {Int(100, 199):0000}"),
         "en-GB" => I($"+44 7700 900{Int(0, 999):000}"),
-        _ => "+" + locale.DialCode + " XX XXX XX XX"
+        _ => locale.PhoneMask
     };
     /// <summary>Returns a consistent city, region, postal code and fictional street for this profile.</summary>
     public ForgeAddress Place()
@@ -120,16 +122,17 @@ public sealed partial class ForgeContext
         var city = Pick(locale.Places);
         var number = I($"{Int(1, 150)}");
         var street = Pick(locale.Streets);
-        var line = locale.Tag switch
-        {
-            "en-US" or "en-GB" or "fr-FR" => $"{number} {street}",
-            "ja-JP" => $"{city.Region}{city.City}{street}{number}",
-            _ => $"{street}, {number}"
-        };
+        var line = string.Format(CultureInfo.InvariantCulture, locale.AddressLayout, [number, street, city.Region, city.City]);
         return address = new(line, city.City, city.Region, city.PostalCode, locale.Country);
     }
     /// <summary>Generates a fictional company name with a local suffix.</summary>
-    public string CompanyName() => $"{Pick(locale.CompanyWords)} {Pick(locale.CompanyWords)} {locale.CompanySuffix}";
+    public string CompanyName() => $"{Pick(locale.CompanyWords)} {Pick(locale.CompanyWords)} {CompanySuffix()}";
+    /// <summary>Returns the local company suffix used by this catalog.</summary>
+    public string CompanySuffix() => locale.CompanySuffix;
+    /// <summary>Samples a localized business department.</summary>
+    public string Department() => Pick(locale.Departments);
+    /// <summary>Samples a localized industry label.</summary>
+    public string Industry() => Pick(locale.Industries);
     /// <summary>Returns a localized fixture product name.</summary>
     public string ProductName() => Pick(locale.Products);
     /// <summary>Returns a localized fixture job title.</summary>
@@ -138,6 +141,8 @@ public sealed partial class ForgeContext
     public string Sentence() => Pick(locale.Sentences);
     /// <summary>Returns the locale's ISO 4217 currency code.</summary>
     public string CurrencyCode() => locale.Currency;
+    /// <summary>Returns the locale's ISO 3166-1 alpha-2 country code.</summary>
+    public string CountryCode() => locale.CountryCode;
     /// <summary>Returns a reserved fixture URL.</summary>
     public Uri Url() => new($"https://example.test/{Person().Username}");
     internal static string I(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);

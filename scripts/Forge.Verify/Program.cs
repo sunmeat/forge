@@ -143,12 +143,20 @@ static void CheckPackages(string root, string artifacts, string version)
                     "The package icon must be 128 × 128 pixels.");
             }
         }
-        foreach (var (entry, source) in new[] { ("data/locales.json", "src/Sunmeat.Forge/Data/locales.json"), ("THIRD-PARTY-NOTICES.md", "THIRD-PARTY-NOTICES.md") })
+        var localeDirectory = Path.Combine(root, "src", "Sunmeat.Forge", "Data", "Locales");
+        var catalogs = Directory.GetFiles(localeDirectory, "*.json")
+            .ToDictionary(file => "data/locales/" + Path.GetFileName(file), StringComparer.Ordinal);
+        var packagedCatalogs = archive.Entries.Where(entry => entry.FullName.StartsWith("data/locales/", StringComparison.Ordinal))
+            .Select(entry => entry.FullName);
+        Need(catalogs.Count > 0 && new HashSet<string>(packagedCatalogs, StringComparer.Ordinal).SetEquals(catalogs.Keys),
+            $"{id} does not contain the expected locale catalogs.");
+        catalogs.Add("THIRD-PARTY-NOTICES.md", Path.Combine(root, "THIRD-PARTY-NOTICES.md"));
+        foreach (var (entry, source) in catalogs)
         {
             using var packed = Required(archive, entry).Open();
             using var data = new MemoryStream();
             packed.CopyTo(data);
-            Need(data.ToArray().SequenceEqual(File.ReadAllBytes(Path.Combine(root, source))), $"{id} contains incorrect {entry} content.");
+            Need(data.ToArray().SequenceEqual(File.ReadAllBytes(source)), $"{id} contains incorrect {entry} content.");
         }
         using var metadataStream = Required(archive, id + ".nuspec").Open();
         var nuget = XDocument.Load(metadataStream);
@@ -229,6 +237,11 @@ static async Task Smoke(string feed, string version)
             var profile = forge.Generate<Model>();
             if (profile != Forge.Create(42, "uk-UA").Generate<Model>() || !profile.Email.EndsWith("@example.test") || profile.City.Length == 0)
                 throw new InvalidOperationException("The installed Forge package failed its seeded locale smoke test.");
+            var taiwan = Forge.Create(42, "zh-tw");
+            if (Forge.Locales.Count < 28 || taiwan.Options.Locale != "zh-TW" || taiwan.CurrencyCode() != "TWD" ||
+                !taiwan.Address().AddressLine.EndsWith("號", StringComparison.Ordinal) ||
+                taiwan.Words(3).Contains(' ') || taiwan.Department().Length == 0)
+                throw new InvalidOperationException("The installed Forge package failed its expanded locale smoke test.");
             using var output = new MemoryStream();
             ForgeExport.Write(forge.Stream<Model>(3), output, ForgeFormat.Json);
             using var document = System.Text.Json.JsonDocument.Parse(output.ToArray());

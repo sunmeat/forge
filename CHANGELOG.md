@@ -11,3 +11,5 @@
 - Added typed edge cases, verified mixed invalid fixtures, bounded mask and regex generation, and deterministic time series.
 - Added 12 domain scenarios with 44 typed models, dataset profiling and standalone HTML reports.
 - Extended benchmarks, package smoke tests and CI coverage verification.
+- Added 18 locale catalogs and expanded coverage to 18,660 entries across 28 locales, with separate resources loaded on demand.
+- Added localized words, paragraphs, Unicode-length text, departments, industries, company suffixes, country codes and date formatting.

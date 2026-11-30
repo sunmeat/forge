@@ -49,6 +49,8 @@ using Sunmeat.Forge;
 Console.WriteLine(Forge.FirstName("uk-UA"));
 Console.WriteLine(Forge.LastName("fr-FR"));
 Console.WriteLine(Forge.CurrencyCode("ja-JP"));
+Console.WriteLine(Forge.FormatDate(new DateOnly(2025, 4, 23), "fi-FI"));
+Console.WriteLine(Forge.Paragraph("zh-TW"));
 Console.WriteLine(Forge.Guid());
 
 var forge = Forge.Create(seed: 42, locale: "uk-UA");
@@ -138,15 +140,15 @@ Console.WriteLine(Forge.EdgeCases<int>().Count);
 File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
 ```
 
-12 вбудованих сценаріїв містять 44 пов’язані моделі. Десять локалей містять 14 785 записів словників. Forge також підтримує позначені некоректні дані, типізовані граничні випадки, маски, обмежену підмножину регулярних виразів, часові ряди та автономне профілювання даних.
+12 вбудованих сценаріїв містять 44 пов’язані моделі. 28 локалей містять 18 660 записів словників. Forge також підтримує позначені некоректні дані, типізовані граничні випадки, маски, обмежену підмножину регулярних виразів, часові ряди та автономне профілювання даних.
 
 [Сценарії](https://github.com/sunmeat/forge/blob/main/docs/uk/scenarios.md) · [Некоректні дані](https://github.com/sunmeat/forge/blob/main/docs/uk/invalid-data.md) · [Часові ряди](https://github.com/sunmeat/forge/blob/main/docs/uk/time-series.md) · [HTML-звіти](https://github.com/sunmeat/forge/blob/main/docs/uk/html-reports.md)
 
 ## Вбудовані генератори
 
-Генеруйте імена, узгоджені профілі, адреси, email і URL у тестовому домені, телефонні зразки, компанії, товари, професії, локалізований текст, дати, коди валют, числа, GUID і статистичні розподіли. Ядро також генерує публічні графи моделей, колекції та записи.
+Генеруйте імена, узгоджені профілі, адреси, email і URL у тестовому домені, телефонні зразки, компанії, товари, професії, назви відділів і галузей, локалізовані слова й абзаци, дати, коди валют, числа, GUID і статистичні розподіли. Ядро також генерує публічні графи моделей, колекції та записи.
 
-Вбудовані локалі охоплюють `uk-UA`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `it-IT`, `pl-PL`, `pt-BR` та `ja-JP`.
+Повний список тегів доступний у `Forge.Locales`. Кожна локаль працює без мережі й завантажує свій словник під час вибору. [Покриття локалей](https://github.com/sunmeat/forge/blob/main/docs/uk/data-sources.md)
 
 ## Документація та приклади
 

@@ -99,7 +99,7 @@ public sealed partial class ForgeScenarios
     {
         RequireParent(employees, departments, nameof(departments));
         var session = Begin(cancellationToken, departments, employees, employees);
-        var units = session.Add(departments, row => new Department(Id(row), row.CompanyName()));
+        var units = session.Add(departments, row => new Department(Id(row), row.Department()));
         var workers = session.Add(employees, row => new Employee(Id(row), row.Pick(units).Id, row.FullName(), row.Email(),
             row.JobTitle(), row.Date(row.Options.ReferenceDate.AddYears(-10), row.Options.ReferenceDate),
             decimal.Round(row.Decimal(1000, 5000), 2), row.CurrencyCode()));

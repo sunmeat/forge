@@ -14,6 +14,8 @@ public static partial class Forge
     public static DateOnly BirthDate(string? locale = null) => (locale is null ? Shared : Create(locale)).BirthDate();
     /// <summary>Generates a localized country name using the default or specified locale.</summary>
     public static string Country(string? locale = null) => (locale is null ? Shared : Create(locale)).Country();
+    /// <summary>Returns the ISO country code for the default or specified locale.</summary>
+    public static string CountryCode(string? locale = null) => (locale is null ? Shared : Create(locale)).CountryCode();
     /// <summary>Generates a localized region using the default or specified locale.</summary>
     public static string Region(string? locale = null) => (locale is null ? Shared : Create(locale)).Region();
     /// <summary>Generates a representative postal code using the default or specified locale.</summary>
@@ -22,6 +24,12 @@ public static partial class Forge
     public static string AddressLine(string? locale = null) => (locale is null ? Shared : Create(locale)).AddressLine();
     /// <summary>Generates a localized job title using the default or specified locale.</summary>
     public static string JobTitle(string? locale = null) => (locale is null ? Shared : Create(locale)).JobTitle();
+    /// <summary>Returns the company suffix for the default or specified locale.</summary>
+    public static string CompanySuffix(string? locale = null) => (locale is null ? Shared : Create(locale)).CompanySuffix();
+    /// <summary>Generates a business department using the default or specified locale.</summary>
+    public static string Department(string? locale = null) => (locale is null ? Shared : Create(locale)).Department();
+    /// <summary>Generates an industry label using the default or specified locale.</summary>
+    public static string Industry(string? locale = null) => (locale is null ? Shared : Create(locale)).Industry();
     /// <summary>Generates a localized fixture sentence using the default or specified locale.</summary>
     public static string Sentence(string? locale = null) => (locale is null ? Shared : Create(locale)).Sentence();
     /// <summary>Generates the locale's currency code using the default or specified locale.</summary>
@@ -54,6 +62,9 @@ public static partial class Forge
     public static Guid Guid() => Shared.Guid();
     /// <summary>Generates a date within inclusive bounds.</summary>
     public static DateOnly DateBetween(DateOnly min, DateOnly max) => Shared.DateBetween(min, max);
+    /// <summary>Formats a date using the default or specified locale's culture.</summary>
+    public static string FormatDate(DateOnly value, string? locale = null, string format = "d") =>
+        (locale is null ? Shared : Create(locale)).FormatDate(value, format);
     /// <summary>Generates one element from a nonempty list.</summary>
     public static T Pick<T>(IReadOnlyList<T> items) => Shared.Pick<T>(items);
     /// <summary>Generates a declared enum value.</summary>
@@ -74,6 +85,8 @@ public sealed partial class ForgeGenerator
     public DateOnly BirthDate() => Sample(row => row.Person().BirthDate);
     /// <summary>Generates a localized country name.</summary>
     public string Country() => Sample(row => row.Place().Country);
+    /// <summary>Returns the ISO country code of the current locale.</summary>
+    public string CountryCode() => locale.CountryCode;
     /// <summary>Generates a localized region.</summary>
     public string Region() => Sample(row => row.Place().Region);
     /// <summary>Generates a representative postal code.</summary>
@@ -82,6 +95,12 @@ public sealed partial class ForgeGenerator
     public string AddressLine() => Sample(row => row.Place().AddressLine);
     /// <summary>Generates a localized job title.</summary>
     public string JobTitle() => Sample(row => row.JobTitle());
+    /// <summary>Returns the company suffix for the current locale.</summary>
+    public string CompanySuffix() => locale.CompanySuffix;
+    /// <summary>Generates a localized business department.</summary>
+    public string Department() => Sample(row => row.Department());
+    /// <summary>Generates a localized industry label.</summary>
+    public string Industry() => Sample(row => row.Industry());
     /// <summary>Generates a localized fixture sentence.</summary>
     public string Sentence() => Sample(row => row.Sentence());
     /// <summary>Generates the locale's currency code.</summary>
@@ -106,6 +125,8 @@ public sealed partial class ForgeGenerator
     public Guid Guid() => Sample(row => row.Guid());
     /// <summary>Generates a date within inclusive bounds.</summary>
     public DateOnly DateBetween(DateOnly min, DateOnly max) => Sample(row => row.Date(min, max));
+    /// <summary>Formats a date using the generation locale's culture.</summary>
+    public string FormatDate(DateOnly value, string format = "d") => locale.FormatDate(value, format);
     /// <summary>Generates one element from a nonempty list.</summary>
     public T Pick<T>(IReadOnlyList<T> items) => Sample(row => row.Pick(items));
     /// <summary>Generates a declared enum value.</summary>

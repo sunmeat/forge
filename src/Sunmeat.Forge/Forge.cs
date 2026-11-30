@@ -5,7 +5,8 @@ namespace Sunmeat.Forge;
 /// <summary>Convenience entry points for offline synthetic fixture generation.</summary>
 public static partial class Forge
 {
-    private static readonly ForgeGenerator Shared = new(new ForgeOptions());
+    private static readonly Lazy<ForgeGenerator> DefaultGenerator = new(() => new(new ForgeOptions()));
+    private static ForgeGenerator Shared => DefaultGenerator.Value;
     /// <summary>The bundled locale tags.</summary>
     public static IReadOnlyList<string> Locales => Sunmeat.Forge.Locales.Tags;
     /// <summary>Creates an independent deterministic or randomly seeded generator.</summary>

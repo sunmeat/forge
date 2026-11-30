@@ -2,7 +2,7 @@
 
 [Українська](uk/architecture.md) · [README](../README.md)
 
-The core uses immutable options, a shared weak reflection contract cache and row-local generation state. One operation reservation is atomic. Object generation resolves configured dependencies before construction and commits uniqueness after row constraints pass. The locale catalog is loaded once from an embedded resource. Export sinks enumerate once and never open network connections.
+The core uses immutable options, a shared weak reflection contract cache and row-local generation state. One operation reservation is atomic. Object generation resolves configured dependencies before construction and commits uniqueness after row constraints pass. Each locale catalog loads from its own embedded resource on first use and is cached for subsequent generators. Export sinks enumerate once and never open network connections.
 
 | Tool | Focus | Reviewed license |
 | --- | --- | --- |

@@ -37,6 +37,24 @@ public sealed class GenerationTests
     [InlineData("pl-PL", "PLN", "Polska")]
     [InlineData("pt-BR", "BRL", "Brasil")]
     [InlineData("ja-JP", "JPY", "日本")]
+    [InlineData("ar-SA", "SAR", "السعودية")]
+    [InlineData("cs-CZ", "CZK", "Česko")]
+    [InlineData("el-GR", "EUR", "Ελλάδα")]
+    [InlineData("en-AU", "AUD", "Australia")]
+    [InlineData("en-CA", "CAD", "Canada")]
+    [InlineData("es-MX", "MXN", "México")]
+    [InlineData("fi-FI", "EUR", "Suomi")]
+    [InlineData("he-IL", "ILS", "ישראל")]
+    [InlineData("hi-IN", "INR", "भारत")]
+    [InlineData("ko-KR", "KRW", "대한민국")]
+    [InlineData("nl-NL", "EUR", "Nederland")]
+    [InlineData("pt-PT", "EUR", "Portugal")]
+    [InlineData("ro-RO", "RON", "România")]
+    [InlineData("sk-SK", "EUR", "Slovensko")]
+    [InlineData("sv-SE", "SEK", "Sverige")]
+    [InlineData("tr-TR", "TRY", "Türkiye")]
+    [InlineData("zh-CN", "CNY", "中国")]
+    [InlineData("zh-TW", "TWD", "臺灣")]
     public void LocalesHaveCoherentProfilesAndEntireGeneratorCatalog(string tag, string currency, string country)
     {
         var forge = Forge.Create(seed: 82, locale: tag);
@@ -54,10 +72,31 @@ public sealed class GenerationTests
         Assert.NotEmpty(forge.Sample(row => row.Sentence()));
         Assert.EndsWith("@example.test", person.Email, StringComparison.Ordinal);
         Assert.Equal("example.test", forge.Sample(row => row.Url().Host));
-        Assert.Equal(tag == "ja-JP" ? $"{person.LastName} {person.FirstName}" : $"{person.FirstName} {person.LastName}", person.FullName);
+        Assert.Equal(tag switch
+        {
+            "ja-JP" => $"{person.LastName} {person.FirstName}",
+            "ko-KR" or "zh-CN" or "zh-TW" => person.LastName + person.FirstName,
+            _ => $"{person.FirstName} {person.LastName}"
+        }, person.FullName);
         if (tag == "en-US") Assert.Matches(@"^\+1 202 555 01[0-9]{2}$", person.Phone);
         else if (tag == "en-GB") Assert.Matches(@"^\+44 7700 900[0-9]{3}$", person.Phone);
         else Assert.Contains('X', person.Phone);
+    }
+
+    [Fact]
+    public void AddedLocalesUseRegionalAddressAndPhoneConventions()
+    {
+        var taiwan = Forge.Create(42, "zh-TW").Person();
+        Assert.StartsWith(taiwan.Address.Region + taiwan.Address.City, taiwan.Address.AddressLine, StringComparison.Ordinal);
+        Assert.EndsWith("號", taiwan.Address.AddressLine, StringComparison.Ordinal);
+        Assert.Equal("+886 9XX XXX XXX", taiwan.Phone);
+        var canada = Forge.Create(42, "en-CA").Person();
+        Assert.Matches(@"^[0-9]+ ", canada.Address.AddressLine);
+        Assert.Matches(@"^[A-Z][0-9][A-Z] [0-9][A-Z][0-9]$", canada.Address.PostalCode);
+        Assert.Equal("+1 XXX XXX XXXX", canada.Phone);
+        var turkey = Forge.Create(42, "tr-TR").Person();
+        Assert.Matches(@" No: [0-9]+$", turkey.Address.AddressLine);
+        Assert.Equal("+90 5XX XXX XX XX", turkey.Phone);
     }
 
     [Fact]

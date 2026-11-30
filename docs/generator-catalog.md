@@ -5,9 +5,10 @@
 | Category | Available generators |
 | --- | --- |
 | People | Given and family names, full name, username, age and birth date, correlated profiles |
-| Place | City, country, region, postal code, fictional street line |
+| Place | City, country, ISO country code, region, postal code, fictional street line |
 | Internet | Reserved example-domain email and URL, reserved or masked phone |
-| Business | Company and product names, job titles, currency codes, fixture prices, descriptions and SKU strings |
+| Business | Company and product names, company suffix, job titles, departments, industries, currency codes, fixture prices, descriptions and SKU strings |
+| Text | Localized words, sentences, paragraphs, text by Unicode length, Latin placeholder |
 | Scalar | Integers, decimal and floating-point values, Boolean, enum, Unicode character, GUID, dates and time values |
 | Statistical | Uniform, normal, log-normal, Bernoulli, binomial, Poisson, exponential, triangular, weighted choice |
 | Model | Public object, nested members, common collections and record constructor generation |

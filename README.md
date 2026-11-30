@@ -49,6 +49,8 @@ using Sunmeat.Forge;
 Console.WriteLine(Forge.FirstName("uk-UA"));
 Console.WriteLine(Forge.LastName("fr-FR"));
 Console.WriteLine(Forge.CurrencyCode("ja-JP"));
+Console.WriteLine(Forge.FormatDate(new DateOnly(2025, 4, 23), "fi-FI"));
+Console.WriteLine(Forge.Paragraph("zh-TW"));
 Console.WriteLine(Forge.Guid());
 
 var forge = Forge.Create(seed: 42, locale: "uk-UA");
@@ -138,15 +140,15 @@ Console.WriteLine(Forge.EdgeCases<int>().Count);
 File.WriteAllText("report.html", ForgeExport.HtmlReport(dataset, "Forge report"));
 ```
 
-12 built-in scenarios provide 44 related models. The ten bundled locales contain 14,785 catalog entries. Forge also supports labeled invalid fixtures, typed boundary cases, masks, a bounded regular-expression subset, time series and offline data profiling.
+12 built-in scenarios provide 44 related models. The 28 bundled locales contain 18,660 catalog entries. Forge also supports labeled invalid fixtures, typed boundary cases, masks, a bounded regular-expression subset, time series and offline data profiling.
 
 [Scenarios](https://github.com/sunmeat/forge/blob/main/docs/scenarios.md) · [Invalid data](https://github.com/sunmeat/forge/blob/main/docs/invalid-data.md) · [Time series](https://github.com/sunmeat/forge/blob/main/docs/time-series.md) · [HTML reports](https://github.com/sunmeat/forge/blob/main/docs/html-reports.md)
 
 ## Built-in generators
 
-Generate names, correlated profiles, addresses, example-domain emails and URLs, safe phone fixtures, companies, products, job titles, localized text, dates, currency codes, numbers, GUIDs, and statistical distributions. The core also generates public model graphs, collections, and records.
+Generate names, correlated profiles, addresses, example-domain emails and URLs, safe phone fixtures, companies, products, job titles, departments, industries, localized words and paragraphs, dates, currency codes, numbers, GUIDs, and statistical distributions. The core also generates public model graphs, collections, and records.
 
-Bundled locales include `uk-UA`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `it-IT`, `pl-PL`, `pt-BR` and `ja-JP`.
+Use `Forge.Locales` to discover the bundled tags. Every locale works offline and loads its own catalog when selected. [Locale coverage](https://github.com/sunmeat/forge/blob/main/docs/data-sources.md)
 
 ## Documentation and examples
 
