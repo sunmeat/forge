@@ -18,9 +18,9 @@ Forge generates localized synthetic profiles, populates public .NET models, and 
 
 ## Install
 
-Version **1.0.0** is prepared for release. Build or install from a local feed until the NuGet.org publication is approved. [Packaging and publishing](https://github.com/sunmeat/forge/blob/main/docs/publishing.md)
+Current release: **1.0.0**. Install from NuGet or build and install locally. [Packaging and publishing](https://github.com/sunmeat/forge/blob/main/docs/publishing.md)
 
-After publication install the pinned version with the .NET CLI.
+Install this version using the .NET CLI:
 
 ```shell
 dotnet add package Sunmeat.Forge --version 1.0.0
